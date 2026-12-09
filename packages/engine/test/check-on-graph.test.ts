@@ -70,7 +70,7 @@ const answer = (out: Partial<CheckGraphOut>) => (n: number): Resp => ({
     terms: { mode: "net", netDays: 30, depositPct: null, creditLimitEur: 5000 },
     setBy: "policy",
     firedRules: [],
-    reasons: [{ text: "No deposit, prepayment or decline rule applies.", records: ["profile", "gazette"] }],
+    reasons: ["No deposit, prepayment or decline rule applies: the register shows a company trading for decades, and the gazette has no proceeding."],
     invoiceClause: "Payment due 30 days from the invoice date.",
     caution: null,
     signals: {},
@@ -200,5 +200,36 @@ describe("profile gate in the buy_record tool", () => {
     const out = await runCheckOnGraph({ query: DANONE, amountEur: 5000, policy, review: "skip" }, { ...d, kite: new FakeKite(routes) });
     expect(out.kind).toBe("unavailable");
     if (out.kind === "unavailable") expect(out.receipts).toHaveLength(1);
+  });
+});
+
+describe("hard rules on the graph", () => {
+  it("agrees with a graph that declines an open liquidation, and keeps its reason", async () => {
+    const KD = "841936560";
+    const routes: Record<string, FakeRoute> = {
+      [`${API}/entreprise/${KD}`]: { status: 200, body: { ...(fx("entreprise-siren") as object), siren: KD, denomination: "KD SOCCER CONSULTING" }, priceUsd: 0.005 },
+      [`${API}/entreprise/${KD}/alertes`]: { status: 200, body: fx("entreprise-siren-alertes"), priceUsd: 0.01 },
+    };
+    const buyKd = (record: string) => (n: number): Resp => ({
+      id: `resp_${n}`,
+      output: [{ type: "function_call", name: "buy_record", call_id: `call_${n}`, arguments: JSON.stringify({ record, siren: KD, query: null }) }],
+    });
+    const g = fakeGraph([
+      buyKd("profile"),
+      buyKd("gazette"),
+      answer({
+        terms: { mode: "decline", netDays: null, depositPct: null, creditLimitEur: null },
+        setBy: "hard_rule",
+        firedRules: ["open_liquidation"],
+        reasons: ["The gazette shows an open liquidation proceeding, so the terms are decline."],
+      }),
+    ]);
+    const { d } = deps(g, program([OLD_COMPANY_DEPOSIT]));
+    const out = await runCheckOnGraph({ query: KD, amountEur: 6800, policy, review: "skip" }, { ...d, kite: new FakeKite(routes) });
+    if (out.kind !== "done") throw new Error(out.kind);
+    expect(out.result.final.mode).toBe("decline");
+    expect(out.result.graph?.verify.agreed).toBe(true);
+    expect(out.result.finalReasons[0]!.text).toMatch(/liquidation/);
+    expect(out.result.finalReasons[0]!.factIds.length).toBeGreaterThan(0);
   });
 });

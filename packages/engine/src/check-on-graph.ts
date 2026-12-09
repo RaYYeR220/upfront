@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { applyProgram, computeFloor, type Decision, type Fact, type Program, type Receipt, stricterOf, type Terms, validateDecision } from "@upfront/core";
+import { applyProgram, clampToFloor, computeFloor, type Decision, type Fact, type Program, type Receipt, stricterOf, type Terms, validateDecision } from "@upfront/core";
 import { type GraphClient, runGraph } from "@upfront/serv";
 import { type Candidate, deriveFacts, filterAsOf } from "@upfront/sources";
 import { type BoughtRecord, buyRecordTool, graphPolicy, paidRecordSource, type RecordSource } from "./graph-tools.ts";
@@ -13,7 +13,8 @@ export interface CheckGraphOut {
   terms: { mode: Terms["mode"]; netDays: number | null; depositPct: number | null; creditLimitEur: number | null } | null;
   setBy: "hard_rule" | "policy" | null;
   firedRules: string[];
-  reasons: { text: string; records: string[] }[];
+  /** Plain sentences as the generated graph writes them; an object form with the records named is also accepted. */
+  reasons: (string | { text: string; records?: string[] })[] | null;
   invoiceClause: string | null;
   caution: string | null;
   signals: Record<string, unknown> | null;
@@ -40,6 +41,20 @@ export interface GraphTrace {
   caution: string | null;
   /** Our code's own reading of the same records with the same rules, and whether it agrees with the graph. */
   verify: { agreed: boolean; graphTerms: Terms | null; codeTerms: Terms; codeFired: string[] };
+}
+
+/** The records a reason's sentence names, so it can cite their facts. */
+function recordsNamedIn(text: string): string[] {
+  const t = text.toLowerCase();
+  const words: [string, RegExp][] = [
+    ["profile", /profile|register|registry|created|age|years old|sole trader/],
+    ["gazette", /gazette|liquidation|reorganis|insolvency|proceeding|struck off|strike-off|bodacc/],
+    ["filings", /filing|accounts|overdue|filed/],
+    ["finances", /financ|revenue|loss|margin|equity|profit/],
+    ["court", /court|ruling|judgment/],
+    ["vendor_limit", /vendor|credit limit/],
+  ];
+  return words.filter(([, re]) => re.test(t)).map(([name]) => name);
 }
 
 /** SIREN, SIRET or French VAT number, read in code; null for a company name. */
@@ -182,8 +197,10 @@ export async function runCheckOnGraph(input: CheckInput, deps: GraphCheckDeps): 
     nodes,
     async () => {
       const coded = applyProgram(deps.program, facts, { today: refDate, amountEur: input.amountEur });
-      const agreed = sameTerms(graphTerms, coded.decision.terms);
-      return { value: { coded, agreed }, output: { agreed, graphTerms, codeTerms: coded.decision.terms, codeFired: coded.fired } };
+      // The graph applies the hard rules itself, so it is compared with the policy's terms lifted to the floor.
+      const codeTerms = clampToFloor(coded.decision.terms, floor.floor);
+      const agreed = sameTerms(graphTerms, codeTerms);
+      return { value: { coded, codeTerms, agreed }, output: { agreed, graphTerms, codeTerms, codeFired: coded.fired } };
     },
   );
 
@@ -197,13 +214,14 @@ export async function runCheckOnGraph(input: CheckInput, deps: GraphCheckDeps): 
   // The graph's reasons, each tied to the facts of the records it names; the code's reasons when they disagree.
   let raw: Decision;
   if (graphTerms && verified.agreed) {
-    const reasons = out.reasons
+    const reasons = (out.reasons ?? [])
       .slice(0, 4)
+      .map((r) => (typeof r === "string" ? { text: r, records: recordsNamedIn(r) } : { text: r.text, records: r.records ?? recordsNamedIn(r.text) }))
       .map((r) => ({ text: r.text, factIds: [...new Set(r.records.flatMap(byRecord))] }))
       .map((r) => (r.factIds.length ? r : { ...r, factIds: facts.slice(0, 1).map((f) => f.id) }));
     raw = { terms: graphTerms, reasons, confidence: out.caution ? "medium" : "high" };
   } else {
-    const strict = graphTerms ? stricterOf(graphTerms, verified.coded.decision.terms) : verified.coded.decision.terms;
+    const strict = graphTerms ? stricterOf(graphTerms, verified.codeTerms) : verified.codeTerms;
     raw = { ...verified.coded.decision, terms: strict, confidence: "medium" };
     notes.push(
       graphTerms
@@ -228,7 +246,7 @@ export async function runCheckOnGraph(input: CheckInput, deps: GraphCheckDeps): 
     firedRules: out.firedRules,
     invoiceClause: out.invoiceClause,
     caution: out.caution,
-    verify: { agreed: verified.agreed, graphTerms, codeTerms: verified.coded.decision.terms, codeFired: verified.coded.fired },
+    verify: { agreed: verified.agreed, graphTerms, codeTerms: verified.codeTerms, codeFired: verified.coded.fired },
   };
 
   return finishCheck({
