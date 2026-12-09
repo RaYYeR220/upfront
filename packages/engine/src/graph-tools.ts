@@ -1,6 +1,7 @@
 import type { Fact, Program, Receipt } from "@upfront/core";
 import type { KiteExecutor, PayerRef } from "@upfront/kite";
 import type { GraphTool } from "@upfront/serv";
+import { isIndividual } from "./pipeline.ts";
 import { factsFor, menuFor, parseCandidates, parseSirenic, RECORD_LOOKUP, RECORDS, recordData, type RecordName, SEARCH_LOOKUP } from "@upfront/sources";
 
 export type BuyRecordName = RecordName | "search";
@@ -59,6 +60,16 @@ export function buyRecordTool(source: RecordSource, bought: BoughtRecord[], opts
         if (pinned && siren !== pinned) return { record, status: "failed", priceUsd: 0, txHash: null, data: null, error: `this check is about ${pinned}` };
         pinned = siren;
       }
+      // Nothing but the registry profile is bought until it has come back and shows a company, not a person.
+      if (record !== "search" && record !== "profile") {
+        const profile = bought.find((b) => b.record === "profile");
+        if (!profile || profile.status !== "settled") {
+          return { record, status: "failed", priceUsd: 0, txHash: null, data: null, error: "the registry profile must be bought first and show a company" };
+        }
+        if ((profile.data as { soleTrader?: boolean } | null)?.soleTrader) {
+          return { record, status: "failed", priceUsd: 0, txHash: null, data: null, error: "this is a sole trader: nothing else is bought" };
+        }
+      }
       const key = record === "search" ? `search:${query}` : record;
       let p = seen.get(key);
       if (!p) {
@@ -73,8 +84,6 @@ export function buyRecordTool(source: RecordSource, bought: BoughtRecord[], opts
     },
   };
 }
-
-const INDIVIDUAL = /R1|non_diffusible|diffusion_partielle|personne_physique/i;
 
 /** Production: each record is a lookup paid in USDC on Base through Kite Agent Passport. */
 export function paidRecordSource(deps: {
@@ -106,8 +115,8 @@ export function paidRecordSource(deps: {
       }
       const facts = parseSirenic(spec.route!, res.body, { receiptId: res.receipt.id, fetchedAt: deps.now().toISOString().slice(0, 10) });
       const data = recordData(record, facts);
-      // A sole trader is a person: the profile says so and nothing else is bought.
-      if (record === "profile" && INDIVIDUAL.test(JSON.stringify(res.body ?? ""))) (data as { soleTrader?: boolean }).soleTrader = true;
+      // A sole trader is a person (legal form in the 1000 series, or a profile not fully public): nothing else is bought.
+      if (record === "profile" && isIndividual(res.body)) (data as { soleTrader?: boolean }).soleTrader = true;
       return { ...base, data, facts };
     },
   };

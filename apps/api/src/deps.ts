@@ -1,5 +1,5 @@
 import { type EngineDeps, servPort } from "@upfront/engine";
-import { createKpassExecutor } from "@upfront/kite";
+import { createKpassExecutor, serialized } from "@upfront/kite";
 import { reppoClient } from "@upfront/reppo";
 import { type GraphClient, graphClient, type ProgramCache, programCache, servClient } from "@upfront/serv";
 
@@ -64,7 +64,8 @@ export function engineDeps(cfg: Config): Omit<EngineDeps, "emit"> & { programs: 
   return {
     programs,
     graphs: { client: graphClient(cfg.servApiKey), check: cfg.graphs.check, watch: cfg.graphs.watch },
-    kite: createKpassExecutor({ bin: cfg.kpassBin }),
+    // Every check and watch pays from one Passport session, one payment at a time.
+    kite: serialized(createKpassExecutor({ bin: cfg.kpassBin })),
     payer: { payer: "house", home: cfg.kiteHome },
     serv: servPort(client, { programs }),
     reppo: cfg.reppoApiKey ? reppoClient(cfg.reppoApiKey) : null,

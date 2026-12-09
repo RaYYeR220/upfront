@@ -116,6 +116,9 @@ describe("runCheckOnGraph", () => {
     // The run sends the policy in the graph's strict input shape and resumes with the tool results.
     expect(JSON.parse(String(g.calls[0]!.instructions)).policy.rules).toEqual([]);
     expect(g.calls[1]!.previous_response_id).toBe("resp_0");
+    // A company profile is never marked as a sole trader.
+    const profileOut = JSON.parse(String((g.calls[1]!.input as { output: string }[])[0]!.output));
+    expect(profileOut.data.soleTrader).toBe(false);
   });
 
   it("takes the stricter terms when our code reads the records differently", async () => {
@@ -186,5 +189,16 @@ describe("graph answers without evidence", () => {
     const { d } = deps(g, program());
     const out = await runCheckOnGraph({ query: DANONE, amountEur: 5000, policy, review: "skip" }, d);
     expect(out.kind).toBe("unavailable");
+  });
+});
+
+describe("profile gate in the buy_record tool", () => {
+  it("buys nothing else until the registry profile has come back", async () => {
+    const routes = { ...ROUTES, [`${API}/entreprise/${DANONE}`]: { status: 503, body: {}, priceUsd: 0.005 } };
+    const g = fakeGraph([buy("profile"), buy("gazette"), buy("filings"), answer({})]);
+    const { d } = deps(g, program());
+    const out = await runCheckOnGraph({ query: DANONE, amountEur: 5000, policy, review: "skip" }, { ...d, kite: new FakeKite(routes) });
+    expect(out.kind).toBe("unavailable");
+    if (out.kind === "unavailable") expect(out.receipts).toHaveLength(1);
   });
 });

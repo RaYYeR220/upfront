@@ -121,7 +121,7 @@ function identify(query: string): { siren: string | null; method: string } {
 const INDIVIDUAL = /R1|non_diffusible|diffusion_partielle|personne_physique/i;
 
 /** French legal-form codes in the 1000 series are sole traders: people, not companies. */
-function isIndividual(profile: unknown): boolean {
+export function isIndividual(profile: unknown): boolean {
   const p = (profile && typeof profile === "object" ? profile : {}) as Record<string, unknown>;
   const form = String(p.nature_juridique ?? "");
   if (form.startsWith("1")) return true;
