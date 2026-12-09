@@ -25,7 +25,7 @@ What worked well: the OpenAI SDK dropped in unchanged, and "your policy, written
 
 What worked well:
 
-1. **The generator put the split where we would have.** Everything we described as arithmetic became a code step (budgets, signals, filing deadlines, the policy rules, the claim deadline, the alert level); Jev got only the three real judgments; agents only relay tool calls or write text. Unprompted, it also added a "return needs choice" and a "return sole trader" exit, matching our own pipeline.
+1. **The generator put the split where we would have.** Everything we described as arithmetic became a code step (budgets, signals, filing deadlines, the policy rules, the claim deadline, the alert level); Jev got only the three real judgments; agents only relay tool calls or write text.
 2. **Tool pauses are simple.** A paused run hands back ordinary `function_call` items, and the next request resumes the same step. Paying a lookup through Kite between the two requests needed no special handling.
 3. **Editing a step without regenerating** (model, effort, the instruction, a script's code) kept the graph id, so the app never had to change while we fixed things.
 4. **The run trace.** `GET /graphs/:id/runs/:runId` shows each step's input, output and case; it is how we found the two bugs below in minutes.
