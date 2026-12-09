@@ -160,3 +160,22 @@ describe("runCheckOnGraph", () => {
     expect(out.kind).toBe("unavailable");
   });
 });
+
+describe("buy_record tool", () => {
+  it("refuses records about a second company in the same run", async () => {
+    const g = fakeGraph([
+      buy("profile"),
+      (n) => ({
+        id: `resp_${n}`,
+        output: [{ type: "function_call", name: "buy_record", call_id: `call_${n}`, arguments: JSON.stringify({ record: "gazette", siren: "999999999", query: null }) }],
+      }),
+      answer({}),
+    ]);
+    const { d } = deps(g, program());
+    const out = await runCheckOnGraph({ query: DANONE, amountEur: 5000, policy, review: "skip" }, d);
+    if (out.kind !== "done") throw new Error(out.kind);
+    expect(out.result.receipts).toHaveLength(1);
+    expect(out.result.entity.id).toBe(DANONE);
+    expect(out.result.graph?.toolCalls.map((c) => c.status)).toEqual(["settled", "failed"]);
+  });
+});

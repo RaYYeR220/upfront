@@ -38,9 +38,12 @@ export const BUY_RECORD_PARAMETERS = {
  * (or searches the register by name) and returns its data and the payment receipt.
  * A record is bought at most once per run, whatever the graph asks.
  */
-export function buyRecordTool(source: RecordSource, bought: BoughtRecord[]): GraphTool {
+export function buyRecordTool(source: RecordSource, bought: BoughtRecord[], opts: { siren?: string | null } = {}): GraphTool & { siren(): string | null } {
   const seen = new Map<string, Promise<BoughtRecord>>();
+  // One company per run. A number typed by the user pins it up front; otherwise the first record bought does.
+  let pinned: string | null = opts.siren ?? null;
   return {
+    siren: () => pinned,
     name: "buy_record",
     description:
       "Buy one public record about a French company and return its data with the payment receipt. Records: search (find a company by name), profile, gazette, filings, finances, court, vendor_limit.",
@@ -51,6 +54,11 @@ export function buyRecordTool(source: RecordSource, bought: BoughtRecord[]): Gra
       const siren = typeof args.siren === "string" ? args.siren.replace(/\D/g, "") : null;
       const query = typeof args.query === "string" ? args.query : null;
       if (record !== "search" && !/^\d{9}$/.test(siren ?? "")) return { record, status: "failed", priceUsd: 0, txHash: null, data: null, error: "a 9-digit siren is required" };
+      if (record === "search" && pinned) return { record, status: "failed", priceUsd: 0, txHash: null, data: null, error: "the company is already identified" };
+      if (record !== "search") {
+        if (pinned && siren !== pinned) return { record, status: "failed", priceUsd: 0, txHash: null, data: null, error: `this check is about ${pinned}` };
+        pinned = siren;
+      }
       const key = record === "search" ? `search:${query}` : record;
       let p = seen.get(key);
       if (!p) {

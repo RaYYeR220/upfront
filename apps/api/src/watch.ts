@@ -212,8 +212,10 @@ async function knownNotices(db: Client, watchId: string) {
 
 /** The watch on the SERV graph: the graph buys the gazette changes through our tool, sorts them in code, decides how serious they are, and drafts the alert and the claim. */
 async function processWatchOnGraph(d: WatchDeps, g: { client: GraphClient; id: string }, w: WatchRow): Promise<boolean> {
-  const buy = async (siren: string, since: string): Promise<ChangesResult> => {
-    const res = await d.kite.execute({ url: WATCH_LOOKUP.url(siren, { since }), idempotencyKey: `watch:${w.id}:${d.today}` }, d.payer);
+  // The watched company and the last check date come from our database, never from the graph's arguments.
+  const buy = async (siren: string): Promise<ChangesResult> => {
+    if (siren !== w.siren) return { status: "failed", priceUsd: 0, txHash: null, notices: [] };
+    const res = await d.kite.execute({ url: WATCH_LOOKUP.url(w.siren, { since: w.lastCheckedOn }), idempotencyKey: `watch:${w.id}:${d.today}` }, d.payer);
     await insertReceipt(d.db, res.receipt, { watchId: w.id });
     const base = { priceUsd: res.receipt.amountUsd, txHash: res.receipt.txHash };
     if (res.receipt.status !== "settled") return { ...base, status: res.receipt.status === "refused" ? "refused" : "failed", notices: [] };

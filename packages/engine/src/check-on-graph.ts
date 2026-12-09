@@ -42,6 +42,15 @@ export interface GraphTrace {
   verify: { agreed: boolean; graphTerms: Terms | null; codeTerms: Terms; codeFired: string[] };
 }
 
+/** SIREN, SIRET or French VAT number, read in code; null for a company name. */
+export function sirenOf(query: string): string | null {
+  const compact = query.replace(/[\s.\-]/g, "").toUpperCase();
+  if (/^\d{9}$/.test(compact)) return compact;
+  if (/^\d{14}$/.test(compact)) return compact.slice(0, 9);
+  const vat = /^FR[0-9A-Z]{2}(\d{9})$/.exec(compact);
+  return vat ? vat[1]! : null;
+}
+
 const toTerms = (t: CheckGraphOut["terms"]): Terms | null => {
   if (!t) return null;
   const out: Terms = { mode: t.mode };
@@ -90,6 +99,9 @@ export async function runCheckOnGraph(input: CheckInput, deps: GraphCheckDeps): 
       },
     });
 
+  // A company number the user typed is read here, in code: the graph may only buy records about that company.
+  const tool = buyRecordTool(source, bought, { siren: sirenOf(input.query) });
+
   // 1. the graph: resolve, buy, compute, apply, write. One SERV run, paused for each record it buys.
   const run = await runNode(
     { checkId, name: "graph", type: "external", input: { graphId: deps.graph.id, query: input.query, amountEur: input.amountEur } },
@@ -101,7 +113,7 @@ export async function runCheckOnGraph(input: CheckInput, deps: GraphCheckDeps): 
           deps.graph.client,
           deps.graph.id,
           { query: input.query, amountEur: input.amountEur, today: refDate, policy: graphPolicy(deps.program) },
-          [buyRecordTool(source, bought)],
+          [tool],
         );
         const status = r.output ? ("ok" as const) : ("error" as const);
         return {
@@ -143,8 +155,8 @@ export async function runCheckOnGraph(input: CheckInput, deps: GraphCheckDeps): 
   if (input.asOf) parsed = filterAsOf(parsed, input.asOf);
   const documentsFetched = settledBought.some((b) => b.record === "filings");
   const facts = [...parsed, ...deriveFacts(parsed, refDate, { documentsFetched })].map((f, i) => ({ ...f, id: `f_${i + 1}` }));
-  // The company number the graph bought records for (it resolved names and SIRET/VAT numbers itself).
-  const siren = String((run?.toolCalls ?? []).map((c) => c.args.siren).find((x) => typeof x === "string" && /^\d{9}$/.test(x)) ?? input.query.replace(/\D/g, "").slice(0, 9));
+  // The one company this run bought records for (pinned by the tool).
+  const siren = tool.siren() ?? input.query.replace(/\D/g, "").slice(0, 9);
   const name = String(facts.find((f) => f.kind === "identity.name")?.value ?? siren);
   const byRecord = (record: string) => {
     const b = settledBought.find((x) => x.record === record);
