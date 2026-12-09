@@ -21,7 +21,7 @@ What worked well: the OpenAI SDK dropped in unchanged, and "your policy, written
 
 ## SERV Graph Sharding
 
-**Setup.** Three graphs generated in the console from plain-English descriptions ([`graphs/`](graphs)): check (22 steps), policy compiler (9), watch (11). Called through the Responses API with the graph id as the model; the check and the watch call our own tools (`buy_record`, `buy_changes`), answered with `function_call_output` and `previous_response_id`. Measured over 300+ check runs: about $0.005 and 29 step visits per check, median 13 s with three to five paid lookups in between.
+**Setup.** Three graphs generated in the console from plain-English descriptions ([`graphs/`](graphs)): check (22 steps), policy compiler (9), watch (11). Called through the Responses API with the graph id as the model; the check and the watch call our own tools (`buy_record`, `buy_changes`), answered with `function_call_output` and `previous_response_id`. Measured over 300+ check runs: about $0.007 per check ($2.25 over 323 runs with recorded cost) and about 29 step visits, median 13 s with three to five paid lookups in between.
 
 What worked well:
 
