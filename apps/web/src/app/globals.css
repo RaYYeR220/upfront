@@ -31,6 +31,9 @@
   --color-ink4: var(--ink4);
   --color-rose: var(--rose);
   --color-rose2: var(--rose2);
+  --color-rose-a: var(--rose-a);
+  --color-rose-b: var(--rose-b);
+  --color-ok: var(--ok);
   --color-line: var(--line);
   --color-line2: var(--line2);
   --font-sans: var(--font-switzer), ui-sans-serif, system-ui, sans-serif;

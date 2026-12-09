@@ -54,10 +54,27 @@ if (existsSync(join(RESULTS, "tuning.json"))) {
   values["tune.v1.holdout.j"] = (t.history[0].holdout.caughtFailing - t.history[0].holdout.falseAlarmControls).toFixed(2);
 }
 
+if (existsSync(join(RESULTS, "graph-replay.json"))) {
+  const g = read("graph-replay.json");
+  values["graph.check.same"] = fmt.int(g.agreement.sameTerms);
+  values["graph.check.n"] = fmt.int(g.answered);
+  values["graph.check.caught"] = fmt.pct(g.metrics.graph.caughtFailing);
+  values["graph.check.false"] = fmt.pct(g.metrics.graph.falseAlarmControls);
+  values["graph.check.median"] = `${(g.medianMs / 1000).toFixed(1)} s`;
+}
+if (existsSync(join(RESULTS, "graph-watch.json"))) {
+  const w = read("graph-watch.json");
+  values["graph.watch.ok"] = fmt.int(w.severityCorrect);
+  values["graph.watch.n"] = fmt.int(w.cases);
+  values["graph.watch.deadline"] = fmt.int(w.deadlineCorrect);
+  values["graph.watch.openings"] = fmt.int(w.openings);
+  values["graph.watch.false"] = fmt.int(w.falseAlerts);
+}
+
 // The web app reads the same results, copied next to it (raw evidence never leaves results/raw).
 const WEB_DATA = join(ROOT, "apps/web/src/data");
 mkdirSync(WEB_DATA, { recursive: true });
-for (const f of ["silent-gap.json", "backtest.json", "tuning.json", "reppo-sample.json"]) {
+for (const f of ["silent-gap.json", "backtest.json", "tuning.json", "reppo-sample.json", "graph-replay.json", "graph-watch.json", "graph-compile.json"]) {
   if (!existsSync(join(RESULTS, f))) continue;
   const data = read(f);
   // The web needs the numbers, not the per-company rows.

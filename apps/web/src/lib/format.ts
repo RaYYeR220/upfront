@@ -131,4 +131,6 @@ export const NODE_COPY: Record<NodeName, { title: string; who?: string; what: st
   decide: { title: "Decide", who: "SERV", what: "Your policy, compiled by SERV into rules, applied to the facts." },
   review: { title: "Review", who: "Reppo", what: "An independent panel checks the decision." },
   issue: { title: "Terms", what: "The terms, ready for your quote." },
+  graph: { title: "Graph", who: "SERV", what: "The check graph buys the records (paid through Kite), applies your policy in code steps and writes the reasons." },
+  verify: { title: "Verify", what: "Our code reads the same records with the same rules; if it disagrees, the stricter terms win." },
 };

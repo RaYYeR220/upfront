@@ -19,7 +19,7 @@ import {
   txUrl,
   usd,
 } from "@/lib/format";
-import { NODE_ORDER, type Fact, type NodeName, type Receipt } from "@/lib/types";
+import { GRAPH_NODE_ORDER, NODE_ORDER, type Fact, type NodeName, type Receipt } from "@/lib/types";
 import { useCheck } from "@/lib/use-check";
 
 export function LiveCheck({ id }: { id: string }) {
@@ -102,8 +102,9 @@ function CheckScreen({ view }: { view: CheckView }) {
           </section>
           <section className="card p-6">
             <div className="eyebrow mb-3">The check, step by step</div>
+            {r?.graph && <GraphRun g={r.graph} />}
             <ol className="flex flex-col">
-              {NODE_ORDER.map((name) => {
+              {(view.nodes.graph || r?.graph ? GRAPH_NODE_ORDER : NODE_ORDER).map((name) => {
                 const n = view.nodes[name];
                 const done = !!n;
                 const isOpen = open === name;
@@ -444,6 +445,38 @@ function Stopped({ view }: { view: CheckView }) {
       <a href="/check" className="btn mt-6">
         Check another client
       </a>
+    </div>
+  );
+}
+
+type GraphTrace = NonNullable<NonNullable<CheckView["result"]>["graph"]>;
+
+/** The SERV graph run behind this check: which records the graph chose to buy, and whether our code agreed. */
+function GraphRun({ g }: { g: GraphTrace }) {
+  return (
+    <div className="mb-4 rounded-[10px] border border-line bg-white/[0.015] p-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
+        <span className="text-ink">
+          Ran on SERV graph <a href="/graphs" className="mono text-rose2 hover:text-rose">{g.graphId}</a>
+        </span>
+        <span className="mono text-[11.5px] text-ink3">{(g.ms / 1000).toFixed(1)} s</span>
+      </div>
+      {g.runId && <div className="mono mt-1 text-[11px] text-ink4">run {g.runId}</div>}
+      <ol className="mt-3 flex flex-wrap gap-1.5">
+        {g.toolCalls.map((c, i) => (
+          <li
+            key={`${c.record}-${i}`}
+            className={`mono rounded-full border px-2.5 py-0.5 text-[11px] ${c.status === "settled" ? "border-line2 text-ink2" : "border-rose-b text-rose2"}`}
+          >
+            {c.record} {c.status === "settled" ? usd(c.priceUsd) : c.status}
+          </li>
+        ))}
+      </ol>
+      <p className="mt-3 text-[12.5px] leading-snug text-ink3">
+        {g.verify.agreed
+          ? `Our code read the same records with the same rules and gave the same terms${g.firedRules.length ? ` (${g.firedRules.join(", ")})` : ""}.`
+          : "Our code read the records differently; the stricter terms apply."}
+      </p>
     </div>
   );
 }

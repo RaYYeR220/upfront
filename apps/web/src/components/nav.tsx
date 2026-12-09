@@ -15,6 +15,7 @@ export function Logo() {
 const LINKS = [
   { href: "/#how", label: "How it works" },
   { href: "/policy", label: "Your policy" },
+  { href: "/graphs", label: "SERV graphs" },
   { href: "/backtest", label: "Evidence" },
   { href: "/developers", label: "For agents" },
 ];
