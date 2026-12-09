@@ -61,7 +61,7 @@ function CheckScreen({ view }: { view: CheckView }) {
       </div>
 
       <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1.35fr_1fr]">
-        <section className="card p-6 md:p-8">
+        <section className="card min-w-0 p-6 md:p-8">
           <TermsBlock view={view} />
           <div className="mt-8 border-t border-line pt-6">
             <div className="eyebrow mb-3">Why</div>
@@ -96,7 +96,7 @@ function CheckScreen({ view }: { view: CheckView }) {
           ) : null}
         </section>
 
-        <div className="flex flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-6">
           <section className="card p-6">
             <Evidence receipts={view.receipts} spent={view.spentUsd} budget={budget} highlight={hl} factsById={factsById} />
           </section>
