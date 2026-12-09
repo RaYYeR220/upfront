@@ -1,0 +1,23 @@
+FROM node:24-bookworm-slim
+
+WORKDIR /app
+RUN corepack enable
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
+COPY packages ./packages
+COPY apps/web ./apps/web
+RUN pnpm install --frozen-lockfile --filter "@upfront/web..."
+
+# Public settings are baked into the browser bundle at build time.
+ARG NEXT_PUBLIC_API_BASE
+ARG NEXT_PUBLIC_SITE_URL
+ARG NEXT_PUBLIC_REPO_URL
+ENV NEXT_PUBLIC_API_BASE=$NEXT_PUBLIC_API_BASE \
+    NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
+    NEXT_PUBLIC_REPO_URL=$NEXT_PUBLIC_REPO_URL \
+    NEXT_TELEMETRY_DISABLED=1 \
+    NODE_OPTIONS=--max-old-space-size=1536
+RUN pnpm --filter @upfront/web build
+
+ENV NODE_ENV=production PORT=3000
+EXPOSE 3000
+CMD ["pnpm", "--filter", "@upfront/web", "start"]

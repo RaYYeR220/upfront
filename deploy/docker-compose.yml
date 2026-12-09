@@ -8,6 +8,16 @@ services:
       - upfront-data:/data
     restart: unless-stopped
 
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.web
+      args:
+        - NEXT_PUBLIC_API_BASE=https://${API_HOST}
+        - NEXT_PUBLIC_SITE_URL=https://${WEB_HOST}
+        - NEXT_PUBLIC_REPO_URL=${REPO_URL}
+    restart: unless-stopped
+
   caddy:
     image: caddy:2
     ports:
@@ -15,12 +25,14 @@ services:
       - "443:443"
     environment:
       - API_HOST=${API_HOST}
+      - WEB_HOST=${WEB_HOST}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
       - caddy-config:/config
     depends_on:
       - api
+      - web
     restart: unless-stopped
 
 volumes:

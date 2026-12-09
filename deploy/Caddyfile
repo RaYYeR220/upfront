@@ -5,3 +5,8 @@
 		flush_interval -1
 	}
 }
+
+{$WEB_HOST} {
+	encode zstd gzip
+	reverse_proxy web:3000
+}
