@@ -24,7 +24,9 @@ The first replay pass disagreed with our code once, on a company struck off in 2
 
 ## 3. Run a check (2 minutes)
 
-Go to **[/check](https://upfront.45-77-62-228.sslip.io/check)** and type a French company number (SIREN) or name and an invoice amount. Try `552032534` (Danone) or `841936560` (KD Soccer Consulting). The check panel shows the graph run: its id, the records the graph chose to buy with their prices, and whether our code agreed with its terms. Free checks are limited to three a day per visitor and paid from our own Passport.
+A check that already ran on the graph: **[KD Soccer Consulting, €6,800](https://upfront.45-77-62-228.sslip.io/c/801cb42b-dbe0-4bab-9bb5-d66c55080869)**: Decline on the open liquidation, four records paid on Base, the graph run, our code agreeing, Reppo agreeing with score 100.
+
+Or go to **[/check](https://upfront.45-77-62-228.sslip.io/check)** and type a French company number (SIREN) or name and an invoice amount. Try `552032534` (Danone) or `841936560` (KD Soccer Consulting). The check panel shows the graph run: its id, the records the graph chose to buy with their prices, and whether our code agreed with its terms. Free checks are limited to three a day per visitor and paid from our own Passport.
 
 ## 4. The policy and the evidence (1 minute)
 

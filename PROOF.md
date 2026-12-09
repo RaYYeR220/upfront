@@ -8,7 +8,35 @@ Every claim here links to something you can open: a live check, a transaction on
 - API: https://45-77-62-228.sslip.io/api/health
 - Telegram bot for watch alerts: [@upfrontservbot](https://t.me/upfrontservbot)
 
-## Two production checks, end to end
+## Two production checks on the SERV check graph (9 Dec 2026)
+
+Both ran on the live API with the check graph `gr_5fb8809116f71886`. The graph chose the records; each one it asked for through `buy_record` was paid through Kite Agent Passport in USDC on Base while the run was paused; our code re-read the same records with the same rules and agreed; Reppo reviewed the decision.
+
+### KD SOCCER CONSULTING (841936560), €6,800 → Decline (hard rule: liquidation open)
+
+Open the check: https://upfront.45-77-62-228.sslip.io/c/801cb42b-dbe0-4bab-9bb5-d66c55080869 · SERV run `def39e7c-b122-4cee-9b87-cd9eecb9d66e` · Reppo: agrees, score 100
+
+| Record | Price | Base transaction |
+|---|---|---|
+| registry profile | $0.01 | [0x4c74…8755](https://basescan.org/tx/0x4c74acb3ac5d19222af0b70c51fc3830d84384b8632d49da3f367d0df5258755) |
+| gazette | $0.01 | [0x8f16…c156](https://basescan.org/tx/0x8f16d91ba862341857d02a5343aea0a805b7a49a1f3fb211f647e606cfe0c156) |
+| financials | $0.03 | [0x3595…8719](https://basescan.org/tx/0x3595af33489ff3c5119839f4b67fb74f0b4b6c40d54878dc0a4bf1fbe94e8719) |
+| filings | $0.02 | [0x7d22…ef4f](https://basescan.org/tx/0x7d224787d32e46eb26b42e9aeb946a39a3a3d86bd4b10be2183b3e1b8a71ef4f) |
+
+### DANONE (552032534), €4,000 → Net 30 up to €4,000
+
+Open the check: https://upfront.45-77-62-228.sslip.io/c/39254668-a721-4370-a313-739c92cb9462 · SERV run `464b84dc-bada-4d75-a440-dcd3cdfcacb7`
+
+| Record | Price | Base transaction |
+|---|---|---|
+| registry profile | $0.01 | [0xe382…fa05](https://basescan.org/tx/0xe3821fbe742f22062eff2d0185b16208f565355327870c9aa64654704ff3fa05) |
+| gazette | $0.01 | [0xe585…8129](https://basescan.org/tx/0xe585ba96c3c75fc8d415c80dd460ead7cf561f6a3e9d44567625091319fb8129) |
+| financials | $0.03 | [0x135b…42bc73](https://basescan.org/tx/0x135b3ae5e207e94bf45cb8423a587404df6b9c14be265cfaba5e5953df42bc73) |
+| filings | $0.02 | [0xd061…10db15](https://basescan.org/tx/0xd061f37b2753fc1ce070acc8f53ccda1484dc0106984dc938d9da1906e10db15) |
+
+The data provider's prices rose since November (the registry profile was $0.005); the price each record was paid is the one its payment request quoted.
+
+## Two production checks on the coded pipeline (15 Nov 2026)
 
 Both ran on 15 Nov 2026 against the live API. The plan step (SERV) chose the lookups for the amount; each was paid through Kite Agent Passport in USDC on Base; the freelancer policy, as SERV compiled it, set the terms; Reppo reviewed the decision.
 
