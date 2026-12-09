@@ -19,6 +19,27 @@ What we ran into while building Upfront, with the numbers we measured. Each item
 
 What worked well: the OpenAI SDK dropped in unchanged, and "your policy, written in plain English, compiled by SERV" is exactly the product: every user's rules become their own program, applied the same way to every client.
 
+## SERV Graph Sharding
+
+**Setup.** Three graphs generated in the console from plain-English descriptions ([`graphs/`](graphs)): check (22 steps), policy compiler (9), watch (11). Called through the Responses API with the graph id as the model; the check and the watch call our own tools (`buy_record`, `buy_changes`), answered with `function_call_output` and `previous_response_id`. Measured over 300+ check runs: about $0.005 and 29 step visits per check, median 13 s with three to five paid lookups in between.
+
+What worked well:
+
+1. **The generator put the split where we would have.** Everything we described as arithmetic became a code step (budgets, signals, filing deadlines, the policy rules, the claim deadline, the alert level); Jev got only the three real judgments; agents only relay tool calls or write text. Unprompted, it also added a "return needs choice" and a "return sole trader" exit, matching our own pipeline.
+2. **Tool pauses are simple.** A paused run hands back ordinary `function_call` items, and the next request resumes the same step. Paying a lookup through Kite between the two requests needed no special handling.
+3. **Editing a step without regenerating** (model, effort, the instruction, a script's code) kept the graph id, so the app never had to change while we fixed things.
+4. **The run trace.** `GET /graphs/:id/runs/:runId` shows each step's input, output and case; it is how we found the two bugs below in minutes.
+
+What we hit:
+
+1. **Generated code is strict about types the description left loose.** The ledger step threw `Invalid record field type` when a gazette notice had a null category; our description never said it couldn't be null. *Would help:* the generator stating the types it assumed, so the caller can match them, or a script test that runs on the sample input.
+2. **A loop with no exit.** Our description said "revise when there is any problem"; the generated disposition step revised forever when a problem could not be fixed, until the step budget stopped the run. *Would help:* the Doctor flagging a loop with no bound.
+3. **A relay agent can skip its tool.** At low effort, the watch's lookup agent once returned a made-up empty record instead of calling `buy_changes` (1 of 16 eval cases). *Would help:* a "must call tool X" constraint on an agent step, enforced by the runtime.
+4. **The credit reserve scales with the step budget.** At the default 50 steps, a policy compile with two gpt-6.2-sol steps asked for a $22 reserve and a watch for $10, more than the account held, although a real run cost $0.04–0.07 and $0.01. Lowering `maxSteps` to what the graph can actually use (14 and 8) fixed it. *Would help:* an estimate from the graph's longest path rather than the step budget, or showing the reserve next to the budget in the console.
+5. **The graphs page froze our browser** after three graphs existed: the list request returns every graph's full definition (about 560 KB here) and the page stopped responding while rendering it. The console API itself was fast, so we worked through it directly. *Would help:* a summary list and the definition fetched per graph.
+6. **No API-key access to a graph's definition or run trace.** The inference API runs graphs; reading a run's steps needs a console session. *Would help:* `GET /v1/graphs/:id/runs/:runId` with the same key, so an app can show its users which steps ran.
+7. **Step models are limited to OpenAI models and Jev** in the step editor, although the account's model list includes other providers. We would have put the claim letter on a model chosen for French legal writing.
+
 ## Kite Agent Passport
 
 **Setup.** The API container runs `kpass session execute` for each paid lookup, with `HOME` pointed at a volume that holds the paying agent's login. The session is scoped to `GET api.sirenic.eu/v1/*`, capped at $0.20 a lookup and $5 in total.

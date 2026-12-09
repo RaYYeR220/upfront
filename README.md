@@ -12,9 +12,27 @@ Upfront is a counterparty check for freelancers, agencies and small suppliers. Y
 - **A second opinion on every decision.** An independent evaluation panel (Reppo) reviews each decision against your policy and the facts. If it blocks the decision, the terms get stricter, never looser.
 - **It keeps watching.** Clients with open invoices are re-checked for €0.01 a week. You hear from Upfront only when something changes, and if a client enters insolvency you get the deadline to declare your claim and a filled-in declaration.
 
-Try it: **https://upfront-terms.vercel.app** · a real check: [KD Soccer Consulting, €6,800](https://upfront-terms.vercel.app/c/ce94109b-39ca-4e62-b0fb-bb713e0014b7) · demo video (2:30): https://youtu.be/1mU8PU8KvGU · reviewer guide: [JUDGES.md](JUDGES.md)
+Try it: **https://upfront.45-77-62-228.sslip.io** · a real check: [KD Soccer Consulting, €6,800](https://upfront.45-77-62-228.sslip.io/c/ce94109b-39ca-4e62-b0fb-bb713e0014b7) · demo video (2:30): https://youtu.be/1mU8PU8KvGU · reviewer guide: [JUDGES.md](JUDGES.md)
+
+## Three SERV graphs run it
+
+Upfront's three main jobs each run as a graph built with SERV Graph Sharding: SERV generated each graph from a plain-English description of the job ([`graphs/`](graphs)), split into steps that are generated code, typed decisions on Jev, or agents on a model chosen per step. The app calls each graph like a model, with its id, and our code checks every answer before it is used.
+
+| Graph | When | Steps | What our code checks |
+|---|---|---|---|
+| **Check** `gr_5fb8809116f71886` | every check | 22: 16 code, 3 Jev decisions, 3 agents | Re-reads the same paid records with the same rules; the stricter terms win if they differ |
+| **Policy compiler** `gr_712f8295d2955621` | once per policy | 9: 4 code, 5 agents | Lints the program again and refuses one that would decide badly |
+| **Watch** `gr_fac7cee174cd419c` | every morning per open invoice | 11: 7 code, 4 agents | Takes the company and the date from the database, never from the graph; distrusts a run that never looked at the gazette |
+
+- **Check.** Code reads the query and sets the evidence budget from the amount. An agent (gpt-6-luna) calls our `buy_record` tool for each record; the run pauses, Upfront pays the lookup in USDC on Base through Kite, and the run resumes with the record. Jev decides only three things: which company a name means, whether one more record is worth its price for this invoice, and whether a person should look before the terms go out. Signals, hard rules and the policy are code steps. gpt-5.4-mini writes the reasons and the invoice clause.
+- **Policy compiler.** gpt-6.2-sol drafts the rules from the owner's words; gpt-6-sol, a different model, reads the policy on its own and says what it gives ten sample clients; code tests the draft on those clients and sends it back for a rewrite when they disagree.
+- **Watch.** An agent buys the gazette notices since the last check; code keeps the new ones, works out the claim deadline and decides how serious the news is; a model is spent only when there is something to write: an alert, and for an insolvency a filled-in claim letter (gpt-6.2-sol).
+
+**Replayed.** The check graph on the <!-- num:graph.check.n -->300<!-- /num --> backtest companies gives the same terms as our code on <!-- num:graph.check.same -->300<!-- /num -->, so it catches the same <!-- num:graph.check.caught -->53%<!-- /num --> of failing clients with the same <!-- num:graph.check.false -->38%<!-- /num --> false alarms, in a median <!-- num:graph.check.median -->13.3 s<!-- /num --> per check. The watch graph on ten real insolvency openings and six quiet or already-seen clients: <!-- num:graph.watch.ok -->16<!-- /num -->/<!-- num:graph.watch.n -->16<!-- /num --> alert levels right, <!-- num:graph.watch.deadline -->10<!-- /num -->/<!-- num:graph.watch.openings -->10<!-- /num --> claim deadlines right, <!-- num:graph.watch.false -->0<!-- /num --> false alerts. What we fixed by hand on the way is in [Honest limits](#honest-limits). The graphs, drawn step by step: https://upfront.45-77-62-228.sslip.io/graphs
 
 ## How a check works
+
+On the check graph a check is `graph → verify → floors → review → terms`: one graph run resolves the company, buys the records, computes the signals and applies the policy, then our code verifies it and the steps below that follow `decide` run as usual. With no graph configured, the same check runs as coded steps:
 
 ```
 resolve → plan → buy → extract → floors → decide → review → terms
@@ -49,7 +67,7 @@ A policy is the business owner's own rules: "a 30% deposit when the accounts are
 
 The backtest takes <!-- num:bt.companies -->300<!-- /num --> companies: 150 that went into liquidation or reorganisation and 150 healthy twins matched on legal form, region, sector and age. Each is checked on the day the court says it stopped paying, with only the records that were public that day (every gazette notice and the national register, free open data). The decision is the freelancer policy as SERV compiled it (<!-- num:bt.rules -->10<!-- /num --> rules), so the whole table replays from the stored program without a key: `pnpm --filter @upfront/backtest run`.
 
-Honest reading: the public record is a weak signal on the day payments stop. Late or missing accounts are the only signs more common among the failing companies; age, losses and missing financials are as common among healthy ones (the [evidence page](https://upfront-terms.vercel.app/backtest) lists every sign). Upfront catches almost twice as many failing clients as the rule of thumb, at the price of asking many healthy clients for a deposit, which is why its strict answer is a deposit rather than a refusal.
+Honest reading: the public record is a weak signal on the day payments stop. Late or missing accounts are the only signs more common among the failing companies; age, losses and missing financials are as common among healthy ones (the [evidence page](https://upfront.45-77-62-228.sslip.io/backtest) lists every sign). Upfront catches almost twice as many failing clients as the rule of thumb, at the price of asking many healthy clients for a deposit, which is why its strict answer is a deposit rather than a refusal.
 
 **Policy revisions.** SERV proposes revisions from the policy's record on <!-- num:tune.train -->180<!-- /num --> of the companies, Reppo reviews each revision, and a revision is kept only if caught-minus-false-alarms improves on those companies; the other <!-- num:tune.holdout -->120<!-- /num --> never decide anything and are reported for every version. So far <!-- num:tune.candidates -->2<!-- /num --> revisions were proposed and none was kept. The one that compiled caught fewer failing companies than it saved in false alarms on the training companies, but did better than the starting policy on the held-out ones; with 60 failing and 60 healthy companies on each side, neither difference is clear of chance. The other did not compile. See [`apps/backtest/results/tuning.json`](apps/backtest/results/tuning.json).
 
@@ -64,12 +82,18 @@ pnpm test
 # Replay the backtest from the stored evidence and compiled policy, no key needed
 pnpm --filter @upfront/backtest run
 
+# Replay the check graph on the backtest companies, and the watch graph on real insolvency openings (SERV key, nothing paid to Kite)
+SERV_API_KEY=… UPFRONT_GRAPH_CHECK=gr_5fb8809116f71886 pnpm --filter @upfront/backtest graph-replay
+SERV_API_KEY=… UPFRONT_GRAPH_WATCH=gr_fac7cee174cd419c pnpm --filter @upfront/backtest graph-watch
+# Compile the preset policies on the policy-compiler graph and compare with the stored programs
+SERV_API_KEY=… pnpm --filter @upfront/backtest compile -- --graph gr_712f8295d2955621
+
 # Local app, without keys or money: recorded registry answers and the committed compiled presets
 UPFRONT_OFFLINE=1 IP_SALT=dev pnpm --filter @upfront/api dev
 NEXT_PUBLIC_API_BASE=http://localhost:8787 pnpm --filter @upfront/web dev
 ```
 
-Production needs `SERV_API_KEY`, a Kite Agent Passport login for the paying agent, and optionally `REPPO_API_KEY`; see [`deploy/.env.example`](deploy/.env.example).
+Production needs `SERV_API_KEY`, a Kite Agent Passport login for the paying agent, and optionally `REPPO_API_KEY` and the three graph ids (`UPFRONT_GRAPH_CHECK`, `UPFRONT_GRAPH_POLICY`, `UPFRONT_GRAPH_WATCH`); see [`deploy/.env.example`](deploy/.env.example).
 
 ## For agents
 
@@ -84,6 +108,9 @@ Production needs `SERV_API_KEY`, a Kite Agent Passport login for the paying agen
 - A compiled policy is only as good as its rules. The policy page shows them, with the sample clients and any disagreement, before you rely on them.
 - Reppo's evaluation feed is public, so reviews are redacted: the panel judges the reasoning without knowing who the client is.
 - The free demo pays from our own Passport with a daily cap.
+- Generated graphs needed hand fixes, made in the SERV console without regenerating: the check graph first read a 2010 strike-off as "ceased" although the company kept filing accounts for fifteen years (the replay found it, 1 of 300); the policy compiler could loop on rewrites when one of its checks misread a past insolvency as a current one; the watch's lookup agent, at low effort, once answered without calling its tool (1 of 16). Each fix is described in [CLAIMS.md](CLAIMS.md).
+- The policy compiler reads policies strictly and not always the same way twice: it leaves untranslated what no signal can express ("a court ruled *against* it", "ended *under a continuation plan*"). A program is compiled once per policy and stored, so checks themselves always apply the same rules.
+- SERV holds a reserve against the most a run could cost before it starts it (about $6.6 for the policy compiler), so compiling a new policy needs that much credit on the account.
 
 ## License
 

@@ -4,7 +4,7 @@ Every claim here links to something you can open: a live check, a transaction on
 
 ## Live
 
-- App: https://upfront-terms.vercel.app
+- App: https://upfront.45-77-62-228.sslip.io
 - API: https://45-77-62-228.sslip.io/api/health
 - Telegram bot for watch alerts: [@upfrontservbot](https://t.me/upfrontservbot)
 
@@ -14,7 +14,7 @@ Both ran on 15 Nov 2026 against the live API. The plan step (SERV) chose the loo
 
 ### KD SOCCER CONSULTING (841936560), €6,800 invoice → Decline
 
-Open the check: https://upfront-terms.vercel.app/c/ce94109b-39ca-4e62-b0fb-bb713e0014b7
+Open the check: https://upfront.45-77-62-228.sslip.io/c/ce94109b-39ca-4e62-b0fb-bb713e0014b7
 
 | Lookup | Price | Base transaction |
 |---|---|---|
@@ -31,7 +31,7 @@ Open the check: https://upfront-terms.vercel.app/c/ce94109b-39ca-4e62-b0fb-bb713
 
 ### DANONE (552032534), €4,000 invoice → Net 30 up to €4,000
 
-Open the check: https://upfront-terms.vercel.app/c/73903a1b-ab5c-4a76-9b07-b27cf06219ed
+Open the check: https://upfront.45-77-62-228.sslip.io/c/73903a1b-ab5c-4a76-9b07-b27cf06219ed
 
 | Lookup | Price | Base transaction |
 |---|---|---|
@@ -50,7 +50,7 @@ The first payment, [0x7d65…fad8](https://basescan.org/tx/0x7d650588c18da24a768
 
 ## The compiled policy
 
-The freelancer preset as SERV compiled it, with the ten sample clients it was tried on and the two places where its rules and a plain reading of the policy disagree: [`packages/serv/src/programs/freelancer-v1-c72b9fedfe99d712.json`](packages/serv/src/programs/freelancer-v1-c72b9fedfe99d712.json), shown on https://upfront-terms.vercel.app/policy.
+The freelancer preset as SERV compiled it, with the ten sample clients it was tried on and the two places where its rules and a plain reading of the policy disagree: [`packages/serv/src/programs/freelancer-v1-c72b9fedfe99d712.json`](packages/serv/src/programs/freelancer-v1-c72b9fedfe99d712.json), shown on https://upfront.45-77-62-228.sslip.io/policy.
 
 ## The paying agent's limits
 
