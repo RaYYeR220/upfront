@@ -1,7 +1,7 @@
 import { type EngineDeps, servPort } from "@upfront/engine";
 import { createKpassExecutor } from "@upfront/kite";
 import { reppoClient } from "@upfront/reppo";
-import { type ProgramCache, programCache, servClient } from "@upfront/serv";
+import { type GraphClient, graphClient, type ProgramCache, programCache, servClient } from "@upfront/serv";
 
 export interface Config {
   port: number;
@@ -18,6 +18,8 @@ export interface Config {
   reviewMode: "async" | "skip";
   telegramToken: string | null;
   publicWebUrl: string;
+  /** SERV graphs (Graph Sharding) that run the check, the policy compile and the watch; each falls back to the coded path when unset. */
+  graphs: { check: string | null; policy: string | null; watch: string | null };
 }
 
 function need(name: string): string {
@@ -42,14 +44,26 @@ export function loadConfig(): Config {
     reviewMode: process.env.REVIEW_MODE === "skip" ? "skip" : "async",
     telegramToken: process.env.UPFRONT_TELEGRAM_BOT_TOKEN ?? null,
     publicWebUrl: process.env.PUBLIC_WEB_URL ?? "http://localhost:3000",
+    graphs: {
+      check: process.env.UPFRONT_GRAPH_CHECK || null,
+      policy: process.env.UPFRONT_GRAPH_POLICY || null,
+      watch: process.env.UPFRONT_GRAPH_WATCH || null,
+    },
   };
 }
 
-export function engineDeps(cfg: Config): Omit<EngineDeps, "emit"> & { programs: ProgramCache } {
+export interface GraphHandles {
+  client: GraphClient;
+  check: string | null;
+  watch: string | null;
+}
+
+export function engineDeps(cfg: Config): Omit<EngineDeps, "emit"> & { programs: ProgramCache; graphs: GraphHandles } {
   const client = servClient(cfg.servApiKey);
-  const programs = programCache(client, { dir: process.env.PROGRAMS_DIR ?? "/data/programs" });
+  const programs = programCache(client, { dir: process.env.PROGRAMS_DIR ?? "/data/programs", compileGraph: cfg.graphs.policy ?? undefined });
   return {
     programs,
+    graphs: { client: graphClient(cfg.servApiKey), check: cfg.graphs.check, watch: cfg.graphs.watch },
     kite: createKpassExecutor({ bin: cfg.kpassBin }),
     payer: { payer: "house", home: cfg.kiteHome },
     serv: servPort(client, { programs }),

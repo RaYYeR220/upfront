@@ -1,4 +1,4 @@
-export type NodeName = "resolve" | "plan" | "buy" | "extract" | "floors" | "decide" | "review" | "issue";
+export type NodeName = "resolve" | "plan" | "buy" | "extract" | "floors" | "decide" | "review" | "issue" | "graph" | "verify";
 
 /**
  * Node types follow a sharded-graph vocabulary: deterministic code ("script"),

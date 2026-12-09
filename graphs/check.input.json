@@ -1,0 +1,24 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "query",
+    "amountEur",
+    "today",
+    "policy"
+  ],
+  "properties": {
+    "query": {
+      "type": "string"
+    },
+    "amountEur": {
+      "type": "number"
+    },
+    "today": {
+      "type": "string"
+    },
+    "policy": {
+      "type": "object"
+    }
+  }
+}

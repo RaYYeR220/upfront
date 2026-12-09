@@ -29,6 +29,7 @@ import {
   SEARCH_LOOKUP,
 } from "@upfront/sources";
 import { type NodeRecord, runNode } from "./graph.ts";
+import type { GraphTrace } from "./check-on-graph.ts";
 import { termsSummary } from "./issue.ts";
 
 export interface ServPort {
@@ -92,6 +93,8 @@ export interface CheckResult {
   issue: { summary: string; termsText: string };
   nodes: NodeRecord[];
   costs: { evidenceUsd: number; servUsd: number; reviewUsd: number };
+  /** Set when the check ran on the SERV check graph. */
+  graph?: GraphTrace;
 }
 
 export type CheckOutcome =
@@ -371,6 +374,30 @@ export async function runCheck(input: CheckInput, deps: EngineDeps): Promise<Che
 
   let proposed = decided.proposed;
   if (proposed && refused.length && proposed.confidence === "high") proposed = { ...proposed, confidence: "medium" };
+  return finishCheck({ checkId, jurisdiction, siren, name, input, facts, receipts, floor, proposed, notes, nodes, deps, emitNode });
+}
+
+export interface FinishArgs {
+  checkId: string;
+  jurisdiction: Jurisdiction;
+  siren: string;
+  name: string;
+  input: CheckInput;
+  facts: Fact[];
+  receipts: Receipt[];
+  floor: FloorResult;
+  /** The validated decision, or null when none survived validation (the check then fails closed). */
+  proposed: Decision | null;
+  notes: string[];
+  nodes: NodeRecord[];
+  deps: EngineDeps;
+  emitNode: (n: NodeRecord) => void;
+  extra?: Partial<CheckResult>;
+}
+
+/** The part every check shares once terms are proposed: settle against the floor, independent review, the terms as text. */
+export async function finishCheck(a: FinishArgs): Promise<CheckOutcome> {
+  const { checkId, jurisdiction, siren, name, input, facts, receipts, floor, proposed, notes, nodes, deps, emitNode } = a;
   let { final, finalReasons } = settle(proposed, floor);
 
   const baseResult: CheckResult = {
@@ -392,6 +419,7 @@ export async function runCheck(input: CheckInput, deps: EngineDeps): Promise<Che
     issue: { summary: "", termsText: "" },
     nodes,
     costs: { evidenceUsd: 0, servUsd: 0, reviewUsd: 0 },
+    ...a.extra,
   };
 
   // 7. review: an independent panel judges the decision. The stricter view wins.

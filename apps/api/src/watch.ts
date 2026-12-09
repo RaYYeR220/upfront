@@ -1,8 +1,9 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import type { Client } from "@libsql/client";
 import { computeFloor, type Fact } from "@upfront/core";
-import { claimDeadline, claimDraft, liquidatorFromNotice } from "@upfront/engine";
+import { buyChangesTool, type ChangesResult, changeNotices, claimDeadline, claimDraft, liquidatorFromNotice } from "@upfront/engine";
 import type { KiteExecutor, PayerRef } from "@upfront/kite";
+import { type GraphClient, type GraphRun, runGraph } from "@upfront/serv";
 import { deriveFacts, parseSirenic, WATCH_LOOKUP } from "@upfront/sources";
 import { houseSpentLastDay, insertReceipt } from "./repo.ts";
 import type { Notifier } from "./telegram.ts";
@@ -97,6 +98,8 @@ export interface WatchDeps {
   today: string;
   /** Daily cap on house spending; a watch lookup is skipped rather than overspend. */
   houseDailyCapUsd?: number;
+  /** When set, each watch runs on the SERV watch graph instead of the coded path below. */
+  graph?: { client: GraphClient; id: string };
 }
 
 const eur = (n: number) => new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n);
@@ -115,7 +118,7 @@ export async function runWatches(d: WatchDeps): Promise<{ checked: number; alert
       continue;
     }
     try {
-      if (await processWatch(d, w)) alerts++;
+      if (await (d.graph ? processWatchOnGraph(d, d.graph, w) : processWatch(d, w))) alerts++;
     } catch (e) {
       failed++;
       console.error(`watch ${w.id} failed`, e);
@@ -183,6 +186,75 @@ async function processWatch(d: WatchDeps, w: WatchRow): Promise<boolean> {
   }
   if (d.notifier && w.telegramChatId) {
     // A failed message must not lose the alert: it stays on the watch page.
+    await d.notifier.send(w.telegramChatId, text).catch(async (e) => {
+      console.error(`telegram send failed for watch ${w.id}`, e);
+      await event(d.db, w.id, "notify_failed", {});
+    });
+  }
+  return true;
+}
+
+interface WatchGraphOut {
+  severity: "insolvency" | "closed" | "minor" | "none";
+  alert: string | null;
+  claim: { deadline: string; daysLeft: number; court: string | null; representative: string | null; letter: string } | null;
+  newNotices: { publishedOn: string; family: string; category: string | null; kind: string }[];
+}
+
+/** Notices this watch has already reported, so the graph only alerts on news. */
+async function knownNotices(db: Client, watchId: string) {
+  const r = await db.execute({ sql: "SELECT payload FROM watch_events WHERE watch_id = ? AND kind IN ('insolvency','closed','notice')", args: [watchId] });
+  return r.rows.flatMap((x) => {
+    const p = JSON.parse(String(x.payload)) as { newNotices?: { publishedOn: string; family: string; category: string | null }[] };
+    return (p.newNotices ?? []).map((n) => ({ publishedOn: n.publishedOn, family: n.family, category: n.category }));
+  });
+}
+
+/** The watch on the SERV graph: the graph buys the gazette changes through our tool, sorts them in code, decides how serious they are, and drafts the alert and the claim. */
+async function processWatchOnGraph(d: WatchDeps, g: { client: GraphClient; id: string }, w: WatchRow): Promise<boolean> {
+  const buy = async (siren: string, since: string): Promise<ChangesResult> => {
+    const res = await d.kite.execute({ url: WATCH_LOOKUP.url(siren, { since }), idempotencyKey: `watch:${w.id}:${d.today}` }, d.payer);
+    await insertReceipt(d.db, res.receipt, { watchId: w.id });
+    const base = { priceUsd: res.receipt.amountUsd, txHash: res.receipt.txHash };
+    if (res.receipt.status !== "settled") return { ...base, status: res.receipt.status === "refused" ? "refused" : "failed", notices: [] };
+    const facts = parseSirenic("changements", res.body, { receiptId: res.receipt.id, fetchedAt: d.today });
+    const notices = changeNotices(facts);
+    // The representative's name is only in the notice's full text, which is free to read.
+    for (const [i, f] of facts.entries()) {
+      const id = (f.value as { noticeId?: string | null })?.noticeId;
+      if (notices[i]?.family === "procedure" && id && d.noticeText) {
+        const text = await d.noticeText(id).catch(() => null);
+        const rep = text ? liquidatorFromNotice(text) : null;
+        if (rep) notices[i]!.representative = `${rep.name} (${rep.role})`;
+      }
+    }
+    return { ...base, status: "settled", notices };
+  };
+  const input = {
+    siren: w.siren,
+    name: w.label ?? w.siren,
+    invoice: { amountEur: w.invoiceAmountEur, dueOn: w.dueOn },
+    knownNotices: await knownNotices(d.db, w.id),
+    lastCheckedOn: w.lastCheckedOn,
+    today: d.today,
+  };
+  const run: GraphRun<WatchGraphOut> = await runGraph<WatchGraphOut>(g.client, g.id, input, [buyChangesTool(buy)]);
+  const out = run.output;
+  const bought = run.toolCalls.find((c) => c.name === "buy_changes")?.result as ChangesResult | undefined;
+  if (!out) {
+    await event(d.db, w.id, "error", { message: "graph_no_answer", graphId: g.id, runId: run.runId });
+    return false;
+  }
+  if (bought?.status === "settled") await d.db.execute({ sql: "UPDATE watches SET last_checked_on = ? WHERE id = ?", args: [d.today, w.id] });
+  const meta = { graphId: g.id, runId: run.runId, ms: run.ms, costUsd: bought?.priceUsd ?? 0 };
+  if (out.severity === "none" || !out.alert) {
+    await event(d.db, w.id, bought?.status === "settled" ? "no_change" : "lookup_failed", { since: w.lastCheckedOn, ...meta });
+    return false;
+  }
+  const kind = out.severity === "minor" ? "notice" : out.severity;
+  await event(d.db, w.id, kind, { alert: out.alert, claim: out.claim, newNotices: out.newNotices, deadline: out.claim?.deadline ?? null, draft: out.claim?.letter ?? null, ...meta });
+  if (d.notifier && w.telegramChatId) {
+    const text = `${out.alert}\n${d.webUrl}/watch/${w.token}`;
     await d.notifier.send(w.telegramChatId, text).catch(async (e) => {
       console.error(`telegram send failed for watch ${w.id}`, e);
       await event(d.db, w.id, "notify_failed", {});

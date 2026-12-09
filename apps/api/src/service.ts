@@ -2,7 +2,8 @@ import { createHash, randomUUID } from "node:crypto";
 import type { Client } from "@libsql/client";
 import type { Policy } from "@upfront/core";
 import { evidenceBudgetUsd } from "@upfront/core";
-import { applyReview, type CheckOutcome, type CheckResult, type EngineDeps, REPPO_CREDITS_PER_USD, runCheck } from "@upfront/engine";
+import { applyReview, type CheckOutcome, type CheckResult, type EngineDeps, REPPO_CREDITS_PER_USD, runCheck, runCheckOnGraph } from "@upfront/engine";
+import type { GraphClient, ProgramCache } from "@upfront/serv";
 import { awaitReview } from "@upfront/reppo";
 import type { Hub } from "./hub.ts";
 import { checksByIpLastDay, finishCheck, getCheck, houseSpentLastDay, insertCheck, insertReceipt } from "./repo.ts";
@@ -10,7 +11,11 @@ import { checksByIpLastDay, finishCheck, getCheck, houseSpentLastDay, insertChec
 export interface ServiceCtx {
   db: Client;
   hub: Hub;
-  engine: Omit<EngineDeps, "emit">;
+  engine: Omit<EngineDeps, "emit"> & {
+    /** When set, checks run on the SERV check graph; the compiled policy comes from `programs`. */
+    graphs?: { client: GraphClient; check: string | null };
+    programs?: ProgramCache;
+  };
   limits: { checksPerIpPerDay: number; houseDailyCapUsd: number };
   salt: string;
   review: { mode: "async" | "skip"; timeoutMs: number; pollMs: number };
@@ -103,23 +108,29 @@ export class CheckService {
     const writes: Promise<void>[] = [];
     let outcome: CheckOutcome;
     try {
-      outcome = await runCheck(
-        {
-          checkId,
-          query: req.query,
-          amountEur: req.amountEur,
-          netDaysRequested: req.netDaysRequested,
-          policy: req.policy,
-          review: this.ctx.engine.reppo ? this.ctx.review.mode : "skip",
+      const input = {
+        checkId,
+        query: req.query,
+        amountEur: req.amountEur,
+        netDaysRequested: req.netDaysRequested,
+        policy: req.policy,
+        review: this.ctx.engine.reppo ? this.ctx.review.mode : ("skip" as const),
+      };
+      const deps: EngineDeps = {
+        ...this.ctx.engine,
+        emit: (e) => {
+          if (e.type === "receipt") writes.push(insertReceipt(db, e.receipt, { checkId }));
+          hub.publish(checkId, { event: e.type, data: e.type === "node" ? e.node : e.type === "receipt" ? e.receipt : e.review });
         },
-        {
-          ...this.ctx.engine,
-          emit: (e) => {
-            if (e.type === "receipt") writes.push(insertReceipt(db, e.receipt, { checkId }));
-            hub.publish(checkId, { event: e.type, data: e.type === "node" ? e.node : e.type === "receipt" ? e.receipt : e.review });
-          },
-        },
-      );
+      };
+      const { graphs, programs } = this.ctx.engine;
+      if (graphs?.check && programs) {
+        // The policy's rules (compiled once, on the policy-compiler graph when configured) go into the check graph's input.
+        const { compiled } = await programs.get(req.policy);
+        outcome = await runCheckOnGraph(input, { ...deps, graph: { client: graphs.client, id: graphs.check }, program: compiled.program });
+      } else {
+        outcome = await runCheck(input, deps);
+      }
     } catch (e) {
       console.error(`check ${checkId} failed`, e);
       await Promise.allSettled(writes);

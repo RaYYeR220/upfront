@@ -10,7 +10,9 @@
     "render": "tsx src/render-cli.ts",
     "tune": "tsx src/tune-cli.ts",
     "review": "tsx src/review-cli.ts",
-    "compile": "tsx src/compile-cli.ts"
+    "compile": "tsx src/compile-cli.ts",
+    "graph-replay": "tsx src/graph-replay.ts",
+    "graph-watch": "tsx src/graph-watch.ts"
   },
   "devDependencies": {
     "tsx": "^4.23.15"

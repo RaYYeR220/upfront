@@ -4,7 +4,7 @@ import type { Context } from "hono";
 import { registerAgentRoutes } from "./agents.ts";
 import { clientIp, createApp } from "./app.ts";
 import { openDb } from "./db.ts";
-import { engineDeps, loadConfig } from "./deps.ts";
+import { engineDeps, type GraphHandles, loadConfig } from "./deps.ts";
 import { Hub } from "./hub.ts";
 import { offlineEngine } from "./offline.ts";
 import { registerWatchRoutes } from "./routes-watch.ts";
@@ -16,6 +16,8 @@ const cfg = loadConfig();
 const db = await openDb(cfg.databaseUrl);
 const hub = new Hub();
 const engine = process.env.UPFRONT_OFFLINE === "1" ? offlineEngine() : engineDeps(cfg);
+const graphs: GraphHandles | null = "graphs" in engine ? (engine.graphs as GraphHandles) : null;
+if (graphs) console.log(`SERV graphs: check ${graphs.check ?? "-"}, policy ${cfg.graphs.policy ?? "-"}, watch ${graphs.watch ?? "-"}`);
 if (process.env.UPFRONT_OFFLINE === "1") console.warn("OFFLINE MODE: recorded evidence, fixed decisions, nothing is paid");
 const notifier = cfg.telegramToken ? telegramNotifier(cfg.telegramToken) : null;
 const checks = new CheckService({
@@ -36,6 +38,7 @@ const watchDeps = (): WatchDeps => ({
   webUrl: cfg.publicWebUrl,
   today: new Date().toISOString().slice(0, 10),
   houseDailyCapUsd: cfg.houseDailyCapUsd,
+  graph: graphs?.watch ? { client: graphs.client, id: graphs.watch } : undefined,
 });
 
 const trustProxy = process.env.TRUST_PROXY === "1";

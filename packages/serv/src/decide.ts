@@ -2,7 +2,7 @@ import { mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { applyProgram, type Fact, type FloorResult, type Policy } from "@upfront/core";
 import type OpenAI from "openai";
-import { type Compiled, compilePolicy, programFileName, storedProgram } from "./compile.ts";
+import { type Compiled, compilePolicy, compilePolicyOnGraph, programFileName, storedProgram } from "./compile.ts";
 
 export interface DecideArgs {
   policy: Policy;
@@ -33,7 +33,7 @@ const RETRY_FAILED_AFTER_MS = 60 * 60 * 1000;
  * Compiled programs by policy hash: the committed presets first, then a cache
  * directory, then SERV, once per policy. Concurrent checks share one compile.
  */
-export function programCache(client: OpenAI | null, opts: { dir?: string; compilesPerDay?: number } = {}): ProgramCache {
+export function programCache(client: OpenAI | null, opts: { dir?: string; compilesPerDay?: number; compileGraph?: string } = {}): ProgramCache {
   let quota = { day: "", n: 0 };
   const pending = new Map<string, Promise<{ compiled: Compiled; costUsd: number; cached: boolean }>>();
   const done = new Map<string, Compiled>();
@@ -57,7 +57,7 @@ export function programCache(client: OpenAI | null, opts: { dir?: string; compil
           if (quota.day !== day) quota = { day, n: 0 };
           if (quota.n >= (opts.compilesPerDay ?? 20)) throw new Error("compile_quota");
           quota.n++;
-          const c = await compilePolicy(client, policy).catch((e: unknown) => {
+          const c = await (opts.compileGraph ? compilePolicyOnGraph(client, opts.compileGraph, policy) : compilePolicy(client, policy)).catch((e: unknown) => {
             failed.set(policy.hash, Date.now());
             throw e;
           });

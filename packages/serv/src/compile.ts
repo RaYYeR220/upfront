@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { disagreements, lintProgram, OPS, OUT_OF_SCOPE, type Policy, PROBES, type Program, parseProgram, SIGNAL_NAMES, SIGNALS } from "@upfront/core";
 import type OpenAI from "openai";
 import { costUsd, jsonContent, MODELS, type Usage, usageOf } from "./client.ts";
+import { runGraph } from "./graph.ts";
 
 const signalList = SIGNAL_NAMES.map((n) => `- ${n}: ${SIGNALS[n]}`).join("\n");
 
@@ -152,6 +153,8 @@ export interface Compiled {
   warnings: string[];
   model: string;
   compiledAt: string;
+  /** Set when the SERV policy-compiler graph produced the program. */
+  graph?: { id: string; runId: string | null; revisions: number; summary: string; ms: number };
 }
 
 /**
@@ -195,6 +198,41 @@ export async function compilePolicy(
     feedback = `\n\nYour previous program was tried on sample clients and rejected:\n- ${problems.slice(0, 8).join("\n- ")}\nFix these and answer again with the whole program.`;
   }
   throw new Error(`compile: no valid program for policy ${policy.hash.slice(0, 12)}`);
+}
+
+interface GraphCompileOut {
+  program: unknown;
+  samples: { id: string; terms: unknown }[];
+  warnings: string[];
+  revisions: number;
+  summary: string;
+}
+
+/**
+ * The same job on the SERV policy-compiler graph: it drafts the rules, reads the
+ * policy again on its own for ten sample clients, tests the draft on them in code
+ * and sends it back for up to two rewrites. Our code then checks the program it
+ * returns once more and refuses one that would decide badly: the graph proposes,
+ * the code gate disposes.
+ */
+export async function compilePolicyOnGraph(c: OpenAI, graphId: string, policy: Policy): Promise<Compiled & { costUsd: number; ms: number }> {
+  const run = await runGraph<GraphCompileOut>(c, graphId, { policyText: policy.text });
+  if (!run.output) throw new Error(`compile graph ${graphId}: no answer (run ${run.runId})`);
+  const parsed = parseProgram(normalize(run.output.program));
+  if (!parsed.ok) throw new Error(`compile graph ${graphId}: invalid program (run ${run.runId}): ${parsed.errors.slice(0, 4).join("; ")}`);
+  const problems = lintProgram(parsed.program);
+  if (problems.length) throw new Error(`compile graph ${graphId}: program refused (run ${run.runId}): ${problems.slice(0, 4).join("; ")}`);
+  return {
+    policyHash: policy.hash,
+    program: parsed.program,
+    warnings: Array.isArray(run.output.warnings) ? run.output.warnings.map(String) : [],
+    model: `graph:${graphId}`,
+    compiledAt: new Date().toISOString(),
+    graph: { id: graphId, runId: run.runId, revisions: Number(run.output.revisions) || 0, summary: String(run.output.summary ?? ""), ms: run.ms },
+    // The graph's spend is metered by SERV per run; it is read from the console, not estimated here.
+    costUsd: 0,
+    ms: run.ms,
+  };
 }
 
 /** Compiled programs for the preset policies, committed so checks and the backtest replay without a key. */
