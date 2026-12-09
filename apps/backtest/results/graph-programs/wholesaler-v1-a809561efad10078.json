@@ -1,0 +1,211 @@
+{
+  "policyHash": "a809561efad10078c7ed46136a5a8557cee79438f3041ff8fe2d2531f3e73af2",
+  "program": {
+    "default": {
+      "mode": "net",
+      "netDays": 30,
+      "depositPct": null,
+      "creditLimitEur": 20000
+    },
+    "creditLimitIsInvoice": false,
+    "maxNetDays": 30,
+    "rules": [
+      {
+        "id": "young_company",
+        "when": {
+          "all": [
+            {
+              "signal": "age_months",
+              "op": ">=",
+              "value": 12
+            },
+            {
+              "signal": "age_months",
+              "op": "<=",
+              "value": 36
+            }
+          ],
+          "any": [],
+          "atLeast": null
+        },
+        "then": {
+          "mode": "net",
+          "netDays": 15,
+          "depositPct": null,
+          "creditLimitEur": 3000
+        },
+        "why": "the customer is 1 to 3 years old"
+      },
+      {
+        "id": "no_financials",
+        "when": {
+          "all": [
+            {
+              "signal": "finances_known",
+              "op": "==",
+              "value": 0
+            }
+          ],
+          "any": [],
+          "atLeast": null
+        },
+        "then": {
+          "mode": "net",
+          "netDays": 15,
+          "depositPct": null,
+          "creditLimitEur": 3000
+        },
+        "why": "no financial figures are on file"
+      },
+      {
+        "id": "overdue_accounts",
+        "when": {
+          "all": [
+            {
+              "signal": "accounts_overdue_months",
+              "op": ">=",
+              "value": 6
+            },
+            {
+              "signal": "accounts_overdue_months",
+              "op": "<=",
+              "value": 18
+            }
+          ],
+          "any": [],
+          "atLeast": null
+        },
+        "then": {
+          "mode": "deposit",
+          "netDays": null,
+          "depositPct": 30,
+          "creditLimitEur": null
+        },
+        "why": "accounts are 6 to 18 months overdue"
+      },
+      {
+        "id": "court_decision",
+        "when": {
+          "all": [
+            {
+              "signal": "court_decision_months",
+              "op": "<=",
+              "value": 12
+            }
+          ],
+          "any": [],
+          "atLeast": null
+        },
+        "then": {
+          "mode": "deposit",
+          "netDays": null,
+          "depositPct": 30,
+          "creditLimitEur": null
+        },
+        "why": "a commercial court decision involved it in the last 12 months"
+      },
+      {
+        "id": "large_order",
+        "when": {
+          "all": [
+            {
+              "signal": "invoice_eur",
+              "op": ">",
+              "value": 20000
+            }
+          ],
+          "any": [],
+          "atLeast": null
+        },
+        "then": {
+          "mode": "deposit",
+          "netDays": null,
+          "depositPct": 30,
+          "creditLimitEur": null
+        },
+        "why": "the order is above 20,000 EUR"
+      },
+      {
+        "id": "very_late_or_unfiled",
+        "when": {
+          "all": [],
+          "any": [
+            {
+              "signal": "accounts_overdue_months",
+              "op": ">=",
+              "value": 18
+            },
+            {
+              "signal": "accounts_never_filed_months",
+              "op": "present",
+              "value": 0
+            }
+          ],
+          "atLeast": null
+        },
+        "then": {
+          "mode": "prepay",
+          "netDays": null,
+          "depositPct": null,
+          "creditLimitEur": null
+        },
+        "why": "accounts are 18+ months overdue or never filed"
+      },
+      {
+        "id": "negative_equity",
+        "when": {
+          "all": [
+            {
+              "signal": "last_year_equity_ratio_pct",
+              "op": "<",
+              "value": 0
+            }
+          ],
+          "any": [],
+          "atLeast": null
+        },
+        "then": {
+          "mode": "prepay",
+          "netDays": null,
+          "depositPct": null,
+          "creditLimitEur": null
+        },
+        "why": "the last filed year shows negative equity"
+      },
+      {
+        "id": "recent_insolvency",
+        "when": {
+          "all": [
+            {
+              "signal": "past_proceeding_months",
+              "op": "<",
+              "value": 36
+            }
+          ],
+          "any": [],
+          "atLeast": null
+        },
+        "then": {
+          "mode": "prepay",
+          "netDays": null,
+          "depositPct": null,
+          "creditLimitEur": null
+        },
+        "why": "a past insolvency proceeding ended less than 3 years ago"
+      }
+    ],
+    "untranslated": [
+      "the customer is active"
+    ]
+  },
+  "warnings": [],
+  "model": "graph:gr_712f8295d2955621",
+  "compiledAt": "2026-12-09T02:05:11.965Z",
+  "graph": {
+    "id": "gr_712f8295d2955621",
+    "runId": "d7cfe6df-33bd-4465-8be8-9fbc15a26b0c",
+    "revisions": 0,
+    "summary": "The default setting is 30 days net with a 20,000 EUR credit limit, and the stricter triggers can reduce terms to 15 days net, a 30% deposit, or prepay depending on the client’s age, filing status, overdue accounts, court history, equity, past insolvency, or order size. The policy also leaves one phrase untranslated: \"the customer is active\".",
+    "ms": 20683
+  }
+}

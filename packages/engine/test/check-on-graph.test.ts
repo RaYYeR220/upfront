@@ -179,3 +179,12 @@ describe("buy_record tool", () => {
     expect(out.result.graph?.toolCalls.map((c) => c.status)).toEqual(["settled", "failed"]);
   });
 });
+
+describe("graph answers without evidence", () => {
+  it("fails closed when the graph returns terms without buying the registry profile", async () => {
+    const g = fakeGraph([answer({})]);
+    const { d } = deps(g, program());
+    const out = await runCheckOnGraph({ query: DANONE, amountEur: 5000, policy, review: "skip" }, d);
+    expect(out.kind).toBe("unavailable");
+  });
+});

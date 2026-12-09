@@ -243,9 +243,11 @@ async function processWatchOnGraph(d: WatchDeps, g: { client: GraphClient; id: s
   const run: GraphRun<WatchGraphOut> = await runGraph<WatchGraphOut>(g.client, g.id, input, [buyChangesTool(buy)]);
   const out = run.output;
   const bought = run.toolCalls.find((c) => c.name === "buy_changes")?.result as ChangesResult | undefined;
-  if (!out) {
-    await event(d.db, w.id, "error", { message: "graph_no_answer", graphId: g.id, runId: run.runId });
-    return false;
+  // An answer that never looked at the gazette is not an answer: the coded path checks this watch instead
+  // (same idempotency key, so the record is not paid twice).
+  if (!out || !bought) {
+    await event(d.db, w.id, "graph_fallback", { reason: out ? "no_gazette_lookup" : "no_answer", graphId: g.id, runId: run.runId });
+    return processWatch(d, w);
   }
   if (bought?.status === "settled") await d.db.execute({ sql: "UPDATE watches SET last_checked_on = ? WHERE id = ?", args: [d.today, w.id] });
   const meta = { graphId: g.id, runId: run.runId, ms: run.ms, costUsd: bought?.priceUsd ?? 0 };

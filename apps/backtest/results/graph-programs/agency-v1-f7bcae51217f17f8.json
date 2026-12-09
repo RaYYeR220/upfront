@@ -1,0 +1,196 @@
+{
+  "policyHash": "f7bcae51217f17f80faa308c3efb86e5c92b1d2fae67f269ee9563738bb4fea2",
+  "program": {
+    "default": {
+      "mode": "net",
+      "netDays": 45,
+      "depositPct": null,
+      "creditLimitEur": null
+    },
+    "creditLimitIsInvoice": true,
+    "maxNetDays": 45,
+    "rules": [
+      {
+        "id": "mid_age",
+        "when": {
+          "all": [
+            {
+              "signal": "age_months",
+              "op": ">=",
+              "value": 24
+            },
+            {
+              "signal": "age_months",
+              "op": "<=",
+              "value": 60
+            }
+          ],
+          "any": [],
+          "atLeast": null
+        },
+        "then": {
+          "mode": "net",
+          "netDays": 30,
+          "depositPct": null,
+          "creditLimitEur": null
+        },
+        "why": "the company is 2 to 5 years old"
+      },
+      {
+        "id": "moderately_overdue",
+        "when": {
+          "all": [
+            {
+              "signal": "accounts_overdue_months",
+              "op": ">=",
+              "value": 6
+            },
+            {
+              "signal": "accounts_overdue_months",
+              "op": "<=",
+              "value": 12
+            }
+          ],
+          "any": [],
+          "atLeast": null
+        },
+        "then": {
+          "mode": "net",
+          "netDays": 30,
+          "depositPct": null,
+          "creditLimitEur": null
+        },
+        "why": "its latest accounts are 6 to 12 months overdue"
+      },
+      {
+        "id": "young_company",
+        "when": {
+          "all": [
+            {
+              "signal": "age_months",
+              "op": "<",
+              "value": 24
+            }
+          ],
+          "any": [],
+          "atLeast": null
+        },
+        "then": {
+          "mode": "deposit",
+          "netDays": null,
+          "depositPct": 30,
+          "creditLimitEur": null
+        },
+        "why": "the company is under 2 years old"
+      },
+      {
+        "id": "recent_court_decision",
+        "when": {
+          "all": [
+            {
+              "signal": "court_decision_months",
+              "op": "<=",
+              "value": 12
+            }
+          ],
+          "any": [],
+          "atLeast": null
+        },
+        "then": {
+          "mode": "deposit",
+          "netDays": null,
+          "depositPct": 30,
+          "creditLimitEur": null
+        },
+        "why": "a commercial court ruled against it in the last 12 months"
+      },
+      {
+        "id": "overdue_or_unfiled",
+        "when": {
+          "all": [],
+          "any": [
+            {
+              "signal": "accounts_overdue_months",
+              "op": ">=",
+              "value": 12
+            },
+            {
+              "signal": "accounts_never_filed_months",
+              "op": "present",
+              "value": 0
+            }
+          ],
+          "atLeast": null
+        },
+        "then": {
+          "mode": "deposit",
+          "netDays": null,
+          "depositPct": 50,
+          "creditLimitEur": null
+        },
+        "why": "accounts are 12+ months overdue or never filed"
+      },
+      {
+        "id": "negative_equity",
+        "when": {
+          "all": [
+            {
+              "signal": "last_year_equity_ratio_pct",
+              "op": "<",
+              "value": 0
+            }
+          ],
+          "any": [],
+          "atLeast": null
+        },
+        "then": {
+          "mode": "deposit",
+          "netDays": null,
+          "depositPct": 50,
+          "creditLimitEur": null
+        },
+        "why": "the last filed year shows negative equity"
+      },
+      {
+        "id": "recent_insolvency",
+        "when": {
+          "all": [
+            {
+              "signal": "past_proceeding_months",
+              "op": "<",
+              "value": 36
+            }
+          ],
+          "any": [],
+          "atLeast": null
+        },
+        "then": {
+          "mode": "prepay",
+          "netDays": null,
+          "depositPct": null,
+          "creditLimitEur": null
+        },
+        "why": "a past insolvency proceeding ended less than 3 years ago"
+      }
+    ],
+    "untranslated": [
+      "the client is active",
+      "stable revenue in its last filed year",
+      "a credit limit of half a milestone",
+      "revenue fell by more than 30% in the last filed year",
+      "ruled against it",
+      "the invoice is more than 10% of the client's last filed revenue",
+      "weigh the size of the invoice against what is known; with little evidence and a large invoice, prefer a deposit."
+    ]
+  },
+  "warnings": [],
+  "model": "graph:gr_712f8295d2955621",
+  "compiledAt": "2026-12-09T02:04:51.280Z",
+  "graph": {
+    "id": "gr_712f8295d2955621",
+    "runId": "58c78a46-040c-48ba-817a-2335b776db60",
+    "revisions": 1,
+    "summary": "The default terms are 45 net days, and the cap is that credit cannot exceed the invoice amount. The rules tighten terms for younger companies, overdue or unfiled accounts, negative equity, recent court decisions, and recent insolvency, with prepay winning over deposit if several triggers apply. Left untranslated: “the client is active”, “stable revenue in its last filed year”, “a credit limit of half a milestone”, “revenue fell by more than 30% in the last filed year”, “ruled against it”, “the invoice is more than 10% of the client's last filed revenue”, and “weigh the size of the invoice against what is known; with little evidence and a large invoice, prefer a deposit.”",
+    "ms": 38582
+  }
+}

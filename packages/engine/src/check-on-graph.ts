@@ -151,6 +151,10 @@ export async function runCheckOnGraph(input: CheckInput, deps: GraphCheckDeps): 
 
   // 2. the facts behind the records the graph bought, numbered so every reason can cite them.
   const settledBought = bought.filter((b) => b.status === "settled" && b.record !== "search");
+  // Terms from a run that never got the registry profile rest on nothing we paid for: fail closed.
+  if (!settledBought.some((b) => b.record === "profile")) {
+    return { kind: "unavailable", checkId, reason: "the check graph returned terms without the registry profile", receipts };
+  }
   let parsed: Fact[] = settledBought.flatMap((b) => b.facts);
   if (input.asOf) parsed = filterAsOf(parsed, input.asOf);
   const documentsFetched = settledBought.some((b) => b.record === "filings");

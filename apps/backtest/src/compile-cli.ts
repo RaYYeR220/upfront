@@ -26,6 +26,7 @@ async function main() {
   if (values.graph) {
     const out = join(import.meta.dirname, "..", "results", "graph-programs");
     await mkdir(out, { recursive: true });
+    const summary: Record<string, unknown>[] = [];
     for (const policy of policies) {
       const c = await compilePolicyOnGraph(graphClient(key), values.graph, policy);
       const { costUsd: _c, ms, ...stored } = c;
@@ -40,7 +41,19 @@ async function main() {
       console.log(`${policy.id} v${policy.version}: ${c.program.rules.length} rules, ${c.graph?.revisions} revisions, run ${c.graph?.runId}, ${ms} ms; sample clients with the same terms as the stored program: ${same}/${now.length}`);
       for (const x of now) console.log(`  ${x.id.padEnd(16)} graph ${JSON.stringify(x.terms)}  stored ${JSON.stringify(was.find((w) => w.id === x.id)?.terms ?? null)}`);
       if (c.warnings.length) console.log(`  warnings: ${c.warnings.join(" | ")}`);
+      summary.push({
+        policy: `${policy.id} v${policy.version}`,
+        rules: c.program.rules.length,
+        untranslated: c.program.untranslated,
+        revisions: c.graph?.revisions,
+        runId: c.graph?.runId,
+        ms,
+        warnings: c.warnings,
+        sameAsStored: before ? `${same}/${now.length}` : null,
+        samples: now.map((x) => ({ id: x.id, terms: x.terms, stored: was.find((w) => w.id === x.id)?.terms ?? null })),
+      });
     }
+    await writeFile(join(import.meta.dirname, "..", "results", "graph-compile.json"), `${JSON.stringify({ generatedAt: new Date().toISOString(), graphId: values.graph, policies: summary }, null, 2)}\n`);
     return;
   }
   await mkdir(PROGRAMS_DIR, { recursive: true });

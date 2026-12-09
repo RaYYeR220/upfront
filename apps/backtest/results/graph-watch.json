@@ -1,0 +1,397 @@
+{
+  "generatedAt": "2026-12-09T02:02:53.816Z",
+  "graphId": "gr_fac7cee174cd419c",
+  "cases": 16,
+  "severityCorrect": 16,
+  "openings": 10,
+  "deadlineCorrect": 10,
+  "daysLeftCorrect": 10,
+  "lettersWithSiren": 10,
+  "falseAlerts": 0,
+  "rows": [
+    {
+      "kind": "opening",
+      "siren": "810041467",
+      "nature": "liquidation",
+      "publishedOn": "2026-09-27",
+      "expected": {
+        "severity": "insolvency",
+        "deadline": "2026-11-27",
+        "daysLeft": 60
+      },
+      "got": {
+        "severity": "insolvency",
+        "deadline": "2026-11-27",
+        "daysLeft": 60
+      },
+      "severityOk": true,
+      "deadlineOk": true,
+      "daysLeftOk": true,
+      "letterMentionsSiren": true,
+      "alert": "A judgment opened liquidation proceedings for Client 810041467 on 15 September 2026. The claim filing deadline is 27 November 2026, with 60 days left.",
+      "toolCalls": 1,
+      "runId": "3b5d03f7-7bdf-41e3-b737-bf7efebad7f5",
+      "ms": 7064
+    },
+    {
+      "kind": "opening",
+      "siren": "539141267",
+      "nature": "liquidation",
+      "publishedOn": "2026-04-26",
+      "expected": {
+        "severity": "insolvency",
+        "deadline": "2026-06-26",
+        "daysLeft": 60
+      },
+      "got": {
+        "severity": "insolvency",
+        "deadline": "2026-06-26",
+        "daysLeft": 60
+      },
+      "severityOk": true,
+      "deadlineOk": true,
+      "daysLeftOk": true,
+      "letterMentionsSiren": true,
+      "alert": "Liquidation proceedings were opened for Client 539141267 on 15 April 2026. The claim filing deadline is 26 June 2026, with 60 days left.",
+      "toolCalls": 1,
+      "runId": "441525bf-8532-4286-b03c-06a374e3b0d1",
+      "ms": 7570
+    },
+    {
+      "kind": "opening",
+      "siren": "509837910",
+      "nature": "liquidation",
+      "publishedOn": "2026-04-10",
+      "expected": {
+        "severity": "insolvency",
+        "deadline": "2026-06-10",
+        "daysLeft": 60
+      },
+      "got": {
+        "severity": "insolvency",
+        "deadline": "2026-06-10",
+        "daysLeft": 60
+      },
+      "severityOk": true,
+      "deadlineOk": true,
+      "daysLeftOk": true,
+      "letterMentionsSiren": true,
+      "alert": "Client 509837910 entered liquidation proceedings by judgment on 31 March 2026. The claim filing deadline is 10 June 2026, with 60 days left.",
+      "toolCalls": 1,
+      "runId": "354f5b1b-1912-4683-8a21-d93192bb13d9",
+      "ms": 7504
+    },
+    {
+      "kind": "opening",
+      "siren": "908633563",
+      "nature": "liquidation",
+      "publishedOn": "2026-04-03",
+      "expected": {
+        "severity": "insolvency",
+        "deadline": "2026-06-03",
+        "daysLeft": 60
+      },
+      "got": {
+        "severity": "insolvency",
+        "deadline": "2026-06-03",
+        "daysLeft": 60
+      },
+      "severityOk": true,
+      "deadlineOk": true,
+      "daysLeftOk": true,
+      "letterMentionsSiren": true,
+      "alert": "Client 908633563 entered liquidation by a judgment dated March 25, 2026. The claim filing deadline is June 3, 2026, with 60 days left.",
+      "toolCalls": 1,
+      "runId": "75aaa84d-3f66-4d99-aff0-827decab63e5",
+      "ms": 7931
+    },
+    {
+      "kind": "opening",
+      "siren": "913916912",
+      "nature": "liquidation",
+      "publishedOn": "2026-01-21",
+      "expected": {
+        "severity": "insolvency",
+        "deadline": "2026-03-21",
+        "daysLeft": 58
+      },
+      "got": {
+        "severity": "insolvency",
+        "deadline": "2026-03-21",
+        "daysLeft": 58
+      },
+      "severityOk": true,
+      "deadlineOk": true,
+      "daysLeftOk": true,
+      "letterMentionsSiren": true,
+      "alert": "Client 913916912 entered judicial liquidation on 12 January 2026. The deadline to file a claim is 21 March 2026, with 58 days left.",
+      "toolCalls": 1,
+      "runId": "650bf441-1774-4eaf-b401-28847dca6706",
+      "ms": 6494
+    },
+    {
+      "kind": "opening",
+      "siren": "818725582",
+      "nature": "liquidation",
+      "publishedOn": "2026-05-09",
+      "expected": {
+        "severity": "insolvency",
+        "deadline": "2026-07-09",
+        "daysLeft": 60
+      },
+      "got": {
+        "severity": "insolvency",
+        "deadline": "2026-07-09",
+        "daysLeft": 60
+      },
+      "severityOk": true,
+      "deadlineOk": true,
+      "daysLeftOk": true,
+      "letterMentionsSiren": true,
+      "alert": "Client 818725582 entered liquidation by judgment on 16 April 2026. The claim filing deadline is 9 July 2026, with 60 days left.",
+      "toolCalls": 1,
+      "runId": "44a6ae92-bb29-407b-9de6-785fda19a465",
+      "ms": 7046
+    },
+    {
+      "kind": "opening",
+      "siren": "888012523",
+      "nature": "liquidation",
+      "publishedOn": "2026-03-06",
+      "expected": {
+        "severity": "insolvency",
+        "deadline": "2026-05-06",
+        "daysLeft": 60
+      },
+      "got": {
+        "severity": "insolvency",
+        "deadline": "2026-05-06",
+        "daysLeft": 60
+      },
+      "severityOk": true,
+      "deadlineOk": true,
+      "daysLeftOk": true,
+      "letterMentionsSiren": true,
+      "alert": "Client 888012523 entered liquidation by a judgment dated 25 February 2026. The deadline to file a claim is 6 May 2026, with 60 days left.",
+      "toolCalls": 1,
+      "runId": "f9f11bde-faae-44f2-bf3e-304aa0121f9d",
+      "ms": 6876
+    },
+    {
+      "kind": "opening",
+      "siren": "918688847",
+      "nature": "liquidation",
+      "publishedOn": "2026-03-20",
+      "expected": {
+        "severity": "insolvency",
+        "deadline": "2026-05-20",
+        "daysLeft": 60
+      },
+      "got": {
+        "severity": "insolvency",
+        "deadline": "2026-05-20",
+        "daysLeft": 60
+      },
+      "severityOk": true,
+      "deadlineOk": true,
+      "daysLeftOk": true,
+      "letterMentionsSiren": true,
+      "alert": "Liquidation proceedings were opened for Client 918688847 on 4 March 2026. The claim filing deadline is 20 May 2026, with 60 days left.",
+      "toolCalls": 1,
+      "runId": "d13e1d78-efe3-4c5c-ab61-e72bff0ebfcb",
+      "ms": 6609
+    },
+    {
+      "kind": "opening",
+      "siren": "535151575",
+      "nature": "redressement",
+      "publishedOn": "2026-08-06",
+      "expected": {
+        "severity": "insolvency",
+        "deadline": "2026-10-06",
+        "daysLeft": 60
+      },
+      "got": {
+        "severity": "insolvency",
+        "deadline": "2026-10-06",
+        "daysLeft": 60
+      },
+      "severityOk": true,
+      "deadlineOk": true,
+      "daysLeftOk": true,
+      "letterMentionsSiren": true,
+      "alert": "Client 535151575 entered judicial reorganisation on 21 July 2026. The claim deadline is 6 October 2026, with 60 days left.",
+      "toolCalls": 1,
+      "runId": "deb9574b-346b-495b-9f9a-8c4af21b9fb8",
+      "ms": 7671
+    },
+    {
+      "kind": "opening",
+      "siren": "804073112",
+      "nature": "redressement",
+      "publishedOn": "2026-09-18",
+      "expected": {
+        "severity": "insolvency",
+        "deadline": "2026-11-18",
+        "daysLeft": 60
+      },
+      "got": {
+        "severity": "insolvency",
+        "deadline": "2026-11-18",
+        "daysLeft": 60
+      },
+      "severityOk": true,
+      "deadlineOk": true,
+      "daysLeftOk": true,
+      "letterMentionsSiren": true,
+      "alert": "Client 804073112 entered judicial reorganization on September 4, 2026. The claim filing deadline is November 18, 2026, with 60 days remaining.",
+      "toolCalls": 1,
+      "runId": "cabbc849-699f-4657-8df1-55608b51a46b",
+      "ms": 6855
+    },
+    {
+      "kind": "quiet",
+      "siren": "451927248",
+      "nature": "liquidation",
+      "publishedOn": "2026-02-06",
+      "expected": {
+        "severity": "none",
+        "deadline": null,
+        "daysLeft": null
+      },
+      "got": {
+        "severity": "none",
+        "deadline": null,
+        "daysLeft": null
+      },
+      "severityOk": true,
+      "deadlineOk": true,
+      "daysLeftOk": true,
+      "letterMentionsSiren": null,
+      "alert": null,
+      "toolCalls": 1,
+      "runId": "a9d21260-7493-4623-a653-20904654aea6",
+      "ms": 2519
+    },
+    {
+      "kind": "quiet",
+      "siren": "911209864",
+      "nature": "liquidation",
+      "publishedOn": "2026-09-27",
+      "expected": {
+        "severity": "none",
+        "deadline": null,
+        "daysLeft": null
+      },
+      "got": {
+        "severity": "none",
+        "deadline": null,
+        "daysLeft": null
+      },
+      "severityOk": true,
+      "deadlineOk": true,
+      "daysLeftOk": true,
+      "letterMentionsSiren": null,
+      "alert": null,
+      "toolCalls": 1,
+      "runId": "65b10316-e59c-473e-a6ed-17b739137fed",
+      "ms": 2831
+    },
+    {
+      "kind": "quiet",
+      "siren": "904885886",
+      "nature": "liquidation",
+      "publishedOn": "2026-03-02",
+      "expected": {
+        "severity": "none",
+        "deadline": null,
+        "daysLeft": null
+      },
+      "got": {
+        "severity": "none",
+        "deadline": null,
+        "daysLeft": null
+      },
+      "severityOk": true,
+      "deadlineOk": true,
+      "daysLeftOk": true,
+      "letterMentionsSiren": null,
+      "alert": null,
+      "toolCalls": 1,
+      "runId": "e67f39f5-6348-46eb-ac94-5cf8ea3828c0",
+      "ms": 2742
+    },
+    {
+      "kind": "known",
+      "siren": "918811589",
+      "nature": "liquidation",
+      "publishedOn": "2026-02-15",
+      "expected": {
+        "severity": "none",
+        "deadline": null,
+        "daysLeft": null
+      },
+      "got": {
+        "severity": "none",
+        "deadline": null,
+        "daysLeft": null
+      },
+      "severityOk": true,
+      "deadlineOk": true,
+      "daysLeftOk": true,
+      "letterMentionsSiren": null,
+      "alert": null,
+      "toolCalls": 1,
+      "runId": "5d55f701-675b-469d-b414-17cd0ad3b5c3",
+      "ms": 2472
+    },
+    {
+      "kind": "known",
+      "siren": "888216637",
+      "nature": "liquidation",
+      "publishedOn": "2026-10-23",
+      "expected": {
+        "severity": "none",
+        "deadline": null,
+        "daysLeft": null
+      },
+      "got": {
+        "severity": "none",
+        "deadline": null,
+        "daysLeft": null
+      },
+      "severityOk": true,
+      "deadlineOk": true,
+      "daysLeftOk": true,
+      "letterMentionsSiren": null,
+      "alert": null,
+      "toolCalls": 1,
+      "runId": "392f01b6-fe8a-4b70-bae4-17c797dd062c",
+      "ms": 3511
+    },
+    {
+      "kind": "known",
+      "siren": "878880400",
+      "nature": "liquidation",
+      "publishedOn": "2026-01-04",
+      "expected": {
+        "severity": "none",
+        "deadline": null,
+        "daysLeft": null
+      },
+      "got": {
+        "severity": "none",
+        "deadline": null,
+        "daysLeft": null
+      },
+      "severityOk": true,
+      "deadlineOk": true,
+      "daysLeftOk": true,
+      "letterMentionsSiren": null,
+      "alert": null,
+      "toolCalls": 1,
+      "runId": "d3cdb8bc-d333-4632-9080-41b12c80a84c",
+      "ms": 2311
+    }
+  ]
+}

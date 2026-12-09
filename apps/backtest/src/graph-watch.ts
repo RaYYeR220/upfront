@@ -29,7 +29,7 @@ const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00
 async function main() {
   const { values } = parseArgs({
     args: process.argv.slice(2).filter((a) => a !== "--"),
-    options: { openings: { type: "string", default: "10" }, quiet: { type: "string", default: "3" }, known: { type: "string", default: "3" } },
+    options: { openings: { type: "string", default: "10" }, quiet: { type: "string", default: "3" }, known: { type: "string", default: "3" }, only: { type: "string" }, repeat: { type: "string", default: "1" } },
   });
   const key = process.env.SERV_API_KEY;
   const graphId = process.env.UPFRONT_GRAPH_WATCH;
@@ -59,6 +59,11 @@ async function main() {
     }),
   ];
 
+  if (values.only) {
+    const keep = cases.filter((c) => c.row.siren === values.only);
+    cases.length = 0;
+    for (let i = 0; i < Number(values.repeat); i++) cases.push(...keep);
+  }
   const rows: ({ kind: string; siren: string } & Record<string, unknown>)[] = [];
   for (const c of cases) {
     const today = day(c.row.publishedOn, 1);
@@ -92,11 +97,12 @@ async function main() {
         daysLeftOk: expected.daysLeft === (o?.claim?.daysLeft ?? null),
         letterMentionsSiren: c.kind === "opening" ? !!o?.claim?.letter && o.claim.letter.replace(/\s/g, "").includes(c.row.siren) : null,
         alert: o?.alert ?? null,
+        toolCalls: run.toolCalls.length,
         runId: run.runId,
         ms: run.ms,
       };
       rows.push(row);
-      process.stderr.write(`${c.kind} ${c.row.siren} severity ${row.got.severity}/${expected.severity} deadline ${row.got.deadline}/${expected.deadline} daysLeft ${row.got.daysLeft}/${expected.daysLeft} ${run.ms}ms\n`);
+      process.stderr.write(`${c.kind} ${c.row.siren} severity ${row.got.severity}/${expected.severity} deadline ${row.got.deadline}/${expected.deadline} daysLeft ${row.got.daysLeft}/${expected.daysLeft} tool ${run.toolCalls.length} ${run.ms}ms\n`);
     } catch (e) {
       rows.push({ kind: c.kind, siren: c.row.siren, error: String((e as Error).message ?? e).slice(0, 300) });
       process.stderr.write(`${c.kind} ${c.row.siren} ERROR ${String(e).slice(0, 160)}\n`);

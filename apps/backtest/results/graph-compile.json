@@ -1,0 +1,323 @@
+{
+  "generatedAt": "2026-12-09T02:05:11.966Z",
+  "graphId": "gr_712f8295d2955621",
+  "policies": [
+    {
+      "policy": "freelancer v1",
+      "rules": 6,
+      "untranslated": [
+        "a commercial court ruled against it in the last 12 months",
+        "a past insolvency proceeding ended less than 3 years ago under a continuation plan",
+        "Conflicting signals: the most recent dated fact wins, and a hard fact (gazette, court, filing date) beats a soft one."
+      ],
+      "revisions": 1,
+      "runId": "12011581-4a51-4b8b-a87a-a8c86282894d",
+      "ms": 42480,
+      "warnings": [
+        "For court, the program gives net, but the policy gives deposit (30%)."
+      ],
+      "sameAsStored": "8/10",
+      "samples": [
+        {
+          "id": "clean",
+          "terms": {
+            "mode": "net",
+            "netDays": 30
+          },
+          "stored": {
+            "mode": "net",
+            "netDays": 30
+          }
+        },
+        {
+          "id": "young",
+          "terms": {
+            "mode": "deposit",
+            "depositPct": 30
+          },
+          "stored": {
+            "mode": "deposit",
+            "depositPct": 30
+          }
+        },
+        {
+          "id": "late",
+          "terms": {
+            "mode": "deposit",
+            "depositPct": 30
+          },
+          "stored": {
+            "mode": "deposit",
+            "depositPct": 30
+          }
+        },
+        {
+          "id": "very_late",
+          "terms": {
+            "mode": "prepay"
+          },
+          "stored": {
+            "mode": "prepay"
+          }
+        },
+        {
+          "id": "never",
+          "terms": {
+            "mode": "deposit",
+            "depositPct": 50
+          },
+          "stored": {
+            "mode": "deposit",
+            "depositPct": 50
+          }
+        },
+        {
+          "id": "loss",
+          "terms": {
+            "mode": "deposit",
+            "depositPct": 50
+          },
+          "stored": {
+            "mode": "deposit",
+            "depositPct": 50
+          }
+        },
+        {
+          "id": "negative_equity",
+          "terms": {
+            "mode": "deposit",
+            "depositPct": 50
+          },
+          "stored": {
+            "mode": "deposit",
+            "depositPct": 50
+          }
+        },
+        {
+          "id": "court",
+          "terms": {
+            "mode": "net",
+            "netDays": 30
+          },
+          "stored": {
+            "mode": "deposit",
+            "depositPct": 30
+          }
+        },
+        {
+          "id": "past_proceeding",
+          "terms": {
+            "mode": "net",
+            "netDays": 30
+          },
+          "stored": {
+            "mode": "prepay"
+          }
+        },
+        {
+          "id": "big_invoice",
+          "terms": {
+            "mode": "net",
+            "netDays": 30
+          },
+          "stored": {
+            "mode": "net",
+            "netDays": 30
+          }
+        }
+      ]
+    },
+    {
+      "policy": "agency v1",
+      "rules": 7,
+      "untranslated": [
+        "the client is active",
+        "stable revenue in its last filed year",
+        "a credit limit of half a milestone",
+        "revenue fell by more than 30% in the last filed year",
+        "ruled against it",
+        "the invoice is more than 10% of the client's last filed revenue",
+        "weigh the size of the invoice against what is known; with little evidence and a large invoice, prefer a deposit."
+      ],
+      "revisions": 1,
+      "runId": "58c78a46-040c-48ba-817a-2335b776db60",
+      "ms": 38582,
+      "warnings": [],
+      "sameAsStored": null,
+      "samples": [
+        {
+          "id": "clean",
+          "terms": {
+            "mode": "net",
+            "netDays": 45
+          },
+          "stored": null
+        },
+        {
+          "id": "young",
+          "terms": {
+            "mode": "deposit",
+            "depositPct": 30
+          },
+          "stored": null
+        },
+        {
+          "id": "late",
+          "terms": {
+            "mode": "net",
+            "netDays": 30
+          },
+          "stored": null
+        },
+        {
+          "id": "very_late",
+          "terms": {
+            "mode": "deposit",
+            "depositPct": 50
+          },
+          "stored": null
+        },
+        {
+          "id": "never",
+          "terms": {
+            "mode": "deposit",
+            "depositPct": 50
+          },
+          "stored": null
+        },
+        {
+          "id": "loss",
+          "terms": {
+            "mode": "net",
+            "netDays": 45
+          },
+          "stored": null
+        },
+        {
+          "id": "negative_equity",
+          "terms": {
+            "mode": "deposit",
+            "depositPct": 50
+          },
+          "stored": null
+        },
+        {
+          "id": "court",
+          "terms": {
+            "mode": "deposit",
+            "depositPct": 30
+          },
+          "stored": null
+        },
+        {
+          "id": "past_proceeding",
+          "terms": {
+            "mode": "prepay"
+          },
+          "stored": null
+        },
+        {
+          "id": "big_invoice",
+          "terms": {
+            "mode": "net",
+            "netDays": 45
+          },
+          "stored": null
+        }
+      ]
+    },
+    {
+      "policy": "wholesaler v1",
+      "rules": 8,
+      "untranslated": [
+        "the customer is active"
+      ],
+      "revisions": 0,
+      "runId": "d7cfe6df-33bd-4465-8be8-9fbc15a26b0c",
+      "ms": 20683,
+      "warnings": [],
+      "sameAsStored": null,
+      "samples": [
+        {
+          "id": "clean",
+          "terms": {
+            "mode": "net",
+            "netDays": 30,
+            "creditLimitEur": 20000
+          },
+          "stored": null
+        },
+        {
+          "id": "young",
+          "terms": {
+            "mode": "net",
+            "netDays": 15,
+            "creditLimitEur": 3000
+          },
+          "stored": null
+        },
+        {
+          "id": "late",
+          "terms": {
+            "mode": "deposit",
+            "depositPct": 30
+          },
+          "stored": null
+        },
+        {
+          "id": "very_late",
+          "terms": {
+            "mode": "prepay"
+          },
+          "stored": null
+        },
+        {
+          "id": "never",
+          "terms": {
+            "mode": "prepay"
+          },
+          "stored": null
+        },
+        {
+          "id": "loss",
+          "terms": {
+            "mode": "net",
+            "netDays": 30,
+            "creditLimitEur": 20000
+          },
+          "stored": null
+        },
+        {
+          "id": "negative_equity",
+          "terms": {
+            "mode": "prepay"
+          },
+          "stored": null
+        },
+        {
+          "id": "court",
+          "terms": {
+            "mode": "deposit",
+            "depositPct": 30
+          },
+          "stored": null
+        },
+        {
+          "id": "past_proceeding",
+          "terms": {
+            "mode": "prepay"
+          },
+          "stored": null
+        },
+        {
+          "id": "big_invoice",
+          "terms": {
+            "mode": "deposit",
+            "depositPct": 30
+          },
+          "stored": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,176 @@
+{
+  "policyHash": "c72b9fedfe99d712d5491aa7a8e328d37ec9f0d491d328b264664b03a22fb732",
+  "program": {
+    "default": {
+      "mode": "net",
+      "netDays": 30,
+      "depositPct": null,
+      "creditLimitEur": null
+    },
+    "creditLimitIsInvoice": true,
+    "maxNetDays": 45,
+    "rules": [
+      {
+        "id": "young_company",
+        "when": {
+          "all": [
+            {
+              "signal": "age_months",
+              "op": "<",
+              "value": 24
+            }
+          ],
+          "any": [],
+          "atLeast": null
+        },
+        "then": {
+          "mode": "deposit",
+          "netDays": null,
+          "depositPct": 30,
+          "creditLimitEur": null
+        },
+        "why": "the company is under 2 years old"
+      },
+      {
+        "id": "overdue_accounts",
+        "when": {
+          "all": [
+            {
+              "signal": "accounts_overdue_months",
+              "op": ">=",
+              "value": 6
+            }
+          ],
+          "any": [],
+          "atLeast": null
+        },
+        "then": {
+          "mode": "deposit",
+          "netDays": null,
+          "depositPct": 30,
+          "creditLimitEur": null
+        },
+        "why": "its latest accounts are 6+ months overdue"
+      },
+      {
+        "id": "large_invoice_unknown_finances",
+        "when": {
+          "all": [
+            {
+              "signal": "invoice_eur",
+              "op": ">",
+              "value": 10000
+            },
+            {
+              "signal": "finances_known",
+              "op": "==",
+              "value": 0
+            }
+          ],
+          "any": [],
+          "atLeast": null
+        },
+        "then": {
+          "mode": "deposit",
+          "netDays": null,
+          "depositPct": 30,
+          "creditLimitEur": null
+        },
+        "why": "the invoice is above 10,000 EUR and nothing is known about its finances"
+      },
+      {
+        "id": "severely_overdue_or_unfiled",
+        "when": {
+          "all": [],
+          "any": [
+            {
+              "signal": "accounts_overdue_months",
+              "op": ">=",
+              "value": 18
+            },
+            {
+              "signal": "accounts_never_filed_months",
+              "op": "present",
+              "value": 0
+            }
+          ],
+          "atLeast": null
+        },
+        "then": {
+          "mode": "deposit",
+          "netDays": null,
+          "depositPct": 50,
+          "creditLimitEur": null
+        },
+        "why": "its accounts are 18+ months overdue or were never filed"
+      },
+      {
+        "id": "loss_or_negative_equity",
+        "when": {
+          "all": [],
+          "any": [
+            {
+              "signal": "last_year_net_margin_pct",
+              "op": "<",
+              "value": -20
+            },
+            {
+              "signal": "last_year_equity_ratio_pct",
+              "op": "<",
+              "value": 0
+            }
+          ],
+          "atLeast": null
+        },
+        "then": {
+          "mode": "deposit",
+          "netDays": null,
+          "depositPct": 50,
+          "creditLimitEur": null
+        },
+        "why": "its last filed year shows a loss above 20% of revenue, or negative equity"
+      },
+      {
+        "id": "multiple_deposit_triggers",
+        "when": {
+          "all": [],
+          "any": [],
+          "atLeast": {
+            "n": 2,
+            "rules": [
+              "young_company",
+              "overdue_accounts",
+              "large_invoice_unknown_finances",
+              "severely_overdue_or_unfiled",
+              "loss_or_negative_equity"
+            ]
+          }
+        },
+        "then": {
+          "mode": "prepay",
+          "netDays": null,
+          "depositPct": null,
+          "creditLimitEur": null
+        },
+        "why": "two or more deposit triggers fire together"
+      }
+    ],
+    "untranslated": [
+      "a commercial court ruled against it in the last 12 months",
+      "a past insolvency proceeding ended less than 3 years ago under a continuation plan",
+      "Conflicting signals: the most recent dated fact wins, and a hard fact (gazette, court, filing date) beats a soft one."
+    ]
+  },
+  "warnings": [
+    "For court, the program gives net, but the policy gives deposit (30%)."
+  ],
+  "model": "graph:gr_712f8295d2955621",
+  "compiledAt": "2026-12-09T02:04:12.690Z",
+  "graph": {
+    "id": "gr_712f8295d2955621",
+    "runId": "12011581-4a51-4b8b-a87a-a8c86282894d",
+    "revisions": 1,
+    "summary": "The default is 30-day net terms, and the cap is tied to the invoice amount. The triggers move a client to a 30% or 50% deposit, or to prepay if two or more deposit triggers fire together; the untranslated items are the commercial-court rule, the past insolvency/continuation-plan rule, and the conflict-ranking note about dated facts.",
+    "ms": 42480
+  }
+}

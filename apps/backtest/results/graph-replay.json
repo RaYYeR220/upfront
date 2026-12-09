@@ -1,0 +1,46 @@
+{
+  "generatedAt": "2026-12-09T01:55:56.051Z",
+  "graphId": "gr_5fb8809116f71886",
+  "policy": {
+    "id": "freelancer",
+    "version": 1,
+    "hash": "c72b9fedfe99d712d5491aa7a8e328d37ec9f0d491d328b264664b03a22fb732"
+  },
+  "companies": 300,
+  "answered": 300,
+  "agreement": {
+    "sameTerms": 300,
+    "share": 1
+  },
+  "flaggedAgreement": 300,
+  "metrics": {
+    "graph": {
+      "nFailing": 150,
+      "nControls": 150,
+      "caughtFailing": 0.5267,
+      "falseAlarmControls": 0.38,
+      "avgLossPerInvoiceEur": 3453
+    },
+    "coded": {
+      "nFailing": 150,
+      "nControls": 150,
+      "caughtFailing": 0.5267,
+      "falseAlarmControls": 0.38,
+      "avgLossPerInvoiceEur": 3453
+    }
+  },
+  "medianMs": 13287,
+  "tokens": {
+    "input": 24181381,
+    "output": 325189
+  },
+  "recordsBought": {
+    "profile": 300,
+    "gazette": 300,
+    "filings": 300,
+    "finances": 299,
+    "court": 22,
+    "vendor_limit": 0
+  },
+  "disagreements": []
+}
