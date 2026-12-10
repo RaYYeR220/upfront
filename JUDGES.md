@@ -2,6 +2,8 @@
 
 Upfront tells a freelancer or small supplier how to bill a client company: Net 30, a deposit, prepayment or decline. Its three main jobs run on SERV graphs built with Graph Sharding: the **check** (buys the client's public records through a tool the graph calls, each one paid in USDC on Base through Kite, and applies the user's credit policy in code steps), the **policy compiler** (turns the user's plain-English policy into rules and tests them before use) and the **watch** (reads the gazette every morning for clients with open invoices and drafts the claim when one goes insolvent). Our own code checks every graph answer before it is used.
 
+Post with the console screenshots: https://x.com/BazydloMis57623/status/2131073430355132849
+
 ## 1. See the three graphs (1 minute)
 
 Open **https://upfront.45-77-62-228.sslip.io/graphs**. Each graph is drawn step by step from its export in the SERV console, coloured by kind: generated code (no model), Jev decisions, and agents with the model chosen for that step. Of 42 steps, 27 are code, 3 are Jev decisions and 12 are agents.
